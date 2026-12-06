@@ -139,20 +139,14 @@ const faqs = [
 ];
 ---
 <Base
-  title="Tab Shelf: save tabs and sessions for later in Firefox"
-  description="A free Firefox extension that saves tabs and whole sessions into groups, removes duplicates, syncs with your Firefox account and tags everything with AI."
   title="Tab Shelf: save tabs and sessions for later in Firefox, Chrome, Edge and Brave"
   description="A free extension for Firefox, Chrome, Edge and Brave that saves tabs and whole sessions into groups, removes duplicates, syncs with your browser and tags everything with AI."
-  title="Tab Shelf: save tabs and sessions for later in Firefox and Chrome"
-  description="A free extension for Firefox and Chrome that saves tabs and whole sessions into groups, removes duplicates, syncs with your browser account and tags everything with AI."
 >
   <!-- Hero -->
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <span class="pill"><span class="dot"></span> Free · Firefox 128+ · Made for Nightly</span>
         <a class="pill pill-news" href="#browsers"><span class="new">New</span> Tab Shelf is now on Chrome, Edge and Brave <span aria-hidden="true">→</span></a>
-        <span class="pill"><span class="dot"></span> Free · Firefox 140+ · Chrome, Edge &amp; Brave</span>
         <h1>Close tabs <em>without</em> losing them.</h1>
         <p class="lede">
           Tab Shelf saves tabs and whole windows into groups you can search, sort and sync.
@@ -164,16 +158,12 @@ const faqs = [
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Install for Firefox
           </a>
-          <a class="btn btn-ghost" href={repo}>View source on GitHub</a>
           <a class="btn btn-primary btn-alt" href="#install-chromium">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Install for Chrome, Edge &amp; Brave
           </a>
         </div>
         <p class="hint"><a href={repo}>View source on GitHub</a></p>
-        <p class="hint">Press <kbd>Alt</kbd>&nbsp;<kbd>Shift</kbd>&nbsp;<kbd>S</kbd> to shelve a tab.</p>
-          <a class="btn btn-ghost" href={chromeHref}>Add to Chrome</a>
-        </div>
         <p class="hint">Press <kbd>Alt</kbd>&nbsp;<kbd>Shift</kbd>&nbsp;<kbd>S</kbd> to shelve a tab.</p>
       </div>
     </div>
@@ -320,15 +310,12 @@ const faqs = [
       <div class="section-head">
         <span class="eyebrow">Your data, your rules</span>
         <h2>No account. No server. No tracking.</h2>
-        <p class="lede">Tab Shelf has no backend of its own. Your tabs live in Firefox, and the only thing that ever leaves it is what you choose to send.</p>
+        <p class="lede">Tab Shelf has no backend of its own. Your tabs live in your browser, and the only thing that ever leaves it is what you choose to send.</p>
       </div>
       <div class="duo">
         <article class="panel">
-          <h3>Sync through Firefox</h3>
-          <p>Tab Shelf keeps everything locally and mirrors a compact copy into Firefox's own sync storage. Sign in to Firefox, tick <strong>Add-ons</strong> under Settings › Sync on each device, and your shelf follows you.</p>
           <h3>Sync through your browser</h3>
           <p>Tab Shelf keeps everything locally and mirrors a compact copy into your browser's own sync storage. In Firefox, tick <strong>Add-ons</strong> under Settings › Sync on each device. In Chrome or Edge, turn on <strong>Extensions</strong> in your sync settings. Your shelf follows you.</p>
-          <p>Tab Shelf keeps everything locally and mirrors a compact copy into the browser's own sync storage. Sign in to Firefox and tick <strong>Add-ons</strong> under Settings › Sync (in Chrome, turn on <strong>Extensions</strong> in sync), and your shelf follows you.</p>
           <ul class="ticks">
             <li>Changes merge tab by tab; the newest edit wins</li>
             <li>Deleted tabs stay deleted on every device</li>
@@ -354,7 +341,6 @@ const faqs = [
       <div class="section-head">
         <span class="eyebrow">Install</span>
         <h2>Up and running in a minute.</h2>
-        <p class="lede">Tab Shelf is not on addons.mozilla.org yet, so it installs from a file. Nightly and Developer Edition can keep it installed; release Firefox can try it until the next restart.</p>
         <p class="lede">Tab Shelf isn't in the add-on stores yet, so it installs from a file. Both builds are made from the <code>main</code> branch every time it changes.</p>
       </div>
       <h3 class="install-for" id="install-firefox">Firefox</h3>
@@ -399,58 +385,6 @@ const faqs = [
           <p>Click the puzzle-piece Extensions button and pin Tab Shelf. It shows a blue ✓ on pages you've already saved.</p>
         </li>
       </ol>
-        <p class="lede">
-          {stores.firefox && stores.chrome
-            ? "Get Tab Shelf from your browser's add-on store. It updates itself from there."
-            : "Tab Shelf is on its way to the Firefox and Chrome add-on stores. Until a store listing is live, it installs from a file."}
-        </p>
-      </div>
-
-      <div class="duo stores">
-        <article class="panel">
-          <h3>Firefox</h3>
-          <p>Firefox 140 or newer, on any edition.</p>
-          {stores.firefox ? (
-            <a class="btn btn-primary small" href={stores.firefox}>Get it on addons.mozilla.org</a>
-          ) : (
-            <>
-              <p class="soon">Coming soon to addons.mozilla.org.</p>
-              <a class="btn btn-primary small" href={`${base}/tab-shelf.xpi`} download>Download tab-shelf.xpi</a>
-            </>
-          )}
-        </article>
-        <article id="install-chrome" class="panel">
-          <h3>Chrome, Edge and Brave</h3>
-          <p>Chrome 121 or newer. Edge and Brave install from the Chrome Web Store too.</p>
-          {stores.chrome ? (
-            <a class="btn btn-primary small" href={stores.chrome}>Get it on the Chrome Web Store</a>
-          ) : (
-            <>
-              <p class="soon">Coming soon to the Chrome Web Store.</p>
-              <a class="btn btn-primary small" href={`${base}/tab-shelf-chromium.zip`} download>Download tab-shelf-chromium.zip</a>
-            </>
-          )}
-        </article>
-      </div>
-      <ol class="steps">
-        <li>
-          <h3>Allow unsigned add-ons</h3>
-          <p>In Firefox Nightly or Developer Edition, open <code>about:config</code> and set <code>xpinstall.signatures.required</code> to <code>false</code>.</p>
-        </li>
-        <li>
-          <h3>Download Tab Shelf</h3>
-          <p>Get the latest build, made from the <code>main</code> branch every time it changes.</p>
-          <a class="btn btn-primary small" href={`${base}/tab-shelf.xpi`} download>Download tab-shelf.xpi</a>
-        </li>
-        <li>
-          <h3>Install from file</h3>
-          <p>Open <code>about:addons</code>, click ⚙ › <em>Install Add-on From File…</em> and pick the file you downloaded.</p>
-        </li>
-        <li>
-          <h3>Pin the icon</h3>
-          <p>If the shelf icon hides in the address bar's … menu, right-click it and choose <em>Pin to Address Bar</em>.</p>
-        </li>
-      </ol>
       <div class="alt-install">
         <details>
           <summary>Just trying it out in release Firefox?</summary>
@@ -461,12 +395,9 @@ const faqs = [
           <pre><code>git clone {repo}.git
 cd tab-shelf
 npm install
-npm start        # runs Firefox Nightly with the extension loaded
-npm run build    # makes dist/tab_shelf-*.zip</code></pre>
 npm start               # runs Firefox Nightly with the extension loaded
 npm run build           # Firefox: dist/tab_shelf-*.zip
 npm run build:chromium  # Chromium: dist/chromium, plus a zip</code></pre>
-npm run build:chromium  # Chrome, Edge, Brave: dist/tab-shelf-chromium-*.zip</code></pre>
         </details>
       </div>
     </div>
