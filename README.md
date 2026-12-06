@@ -1,6 +1,6 @@
 # Tab Shelf
 
-A Firefox (Nightly-friendly, Manifest V3) extension for saving tabs and whole sessions for later.
+A Manifest V3 extension for saving tabs and whole sessions for later. Built for Firefox (Nightly-friendly), with a Chromium build for Chrome, Edge, Brave, Vivaldi and Opera from the same code.
 
 **Website:** https://shredthagnar.github.io/tab-shelf/
 
@@ -31,6 +31,23 @@ Or run `npm start` to launch Nightly with the extension loaded via `web-ext`.
 
 After installing, the urlbar icon may sit behind the `…` page actions menu. Right-click it there and choose **Pin to Address Bar**.
 
+## Install in Chrome, Edge or Brave
+
+1. Get the Chromium build: download `tab-shelf-chromium.zip` from the website, or run `npm install && npm run build:chromium` to make `dist/tab-shelf-chromium-0.1.0.zip` (and the unpacked folder `dist/chromium`).
+2. Unzip it into a folder you will keep.
+3. Open `chrome://extensions` (`edge://extensions` in Edge, `brave://extensions` in Brave) and turn on **Developer mode**.
+4. Click **Load unpacked** and pick the unzipped folder (the one with `manifest.json` in it).
+
+Needs Chrome 121 or newer. Click the puzzle icon in the toolbar and pin Tab Shelf to keep it visible.
+
+What differs from Firefox:
+
+- **No address bar icon.** Chromium has no page actions, so the toolbar button does that job: it shows a blue ✓ on pages already on your shelf (hover it to see which group), and clicking it opens the popup with **Save this tab**.
+- **Sync** uses Chrome Sync (or Edge/Brave sync) through the same `storage.sync`, with the same 100 KB limit. Turn on **Extensions** in your browser's sync settings. Extensions loaded unpacked get their ID from the folder path, so sync only joins up across devices once the extension is installed from a store, or when you add a fixed `key` to the manifest.
+- **Context menus** offer save page, link and window from the page, but not from the tab strip (Chromium has no tab context menu for extensions).
+- **Restoring a big group** loads the tabs straight away; Chromium cannot open them unloaded like Firefox does.
+- **Shortcuts** can be changed at `chrome://extensions/shortcuts`.
+
 ## Sync
 
 Tab Shelf keeps everything in `storage.local` on each device and mirrors a compact copy into `storage.sync`. Changes merge record by record (the newest edit wins; deletions are carried as tombstones), so two devices editing at once do not clobber each other.
@@ -57,23 +74,33 @@ npm install
 npm test            # unit tests for the data model, sync packing, import/export and AI client
 npm run lint        # web-ext lint
 npm start           # run in Firefox Nightly with live reload
-npm run build       # zip for installing
-node test/smoke/run.mjs   # loads the real pages in Chromium with a mocked browser API and clicks through the main flows
+npm run build       # Firefox zip for installing
+npm run build:chromium    # Chromium build: dist/chromium and dist/tab-shelf-chromium-<version>.zip
+node test/smoke/run.mjs   # loads the real pages in Chromium with a mocked Firefox API and clicks through the main flows
+node test/smoke/run.mjs --chromium   # the same with a Chromium-shaped API
+npm run test:chromium     # loads dist/chromium as a real extension in Chromium and checks it end to end
 ```
 
 Layout:
 
 ```
 src/
-  manifest.json
+  manifest.json      Firefox manifest; the Chromium one is generated from it
   background.js      saving, restoring, menus, shortcuts, page action, sync, AI queue
   lib/ops.js         pure data model: groups, tabs, duplicates, search, merge
   lib/syncpack.js    packs state into storage.sync-sized chunks
   lib/io.js          import/export formats
   lib/ai.js          OpenAI-compatible tagging client
   lib/store.js       storage.local wrapper with a serialised write queue
+  lib/browser.js     cross-browser glue: chrome/browser alias, messaging, menus, browser name
   popup/  manager/  options/  ui/
+platform/chromium/   Chromium-only files (PNG icons) laid over src/ by the build
+scripts/
+  build-chromium.mjs builds dist/chromium from src/ with a Chromium manifest
+  make-icons.mjs     renders src/icons/icon.svg to the PNG sizes Chromium needs
 ```
+
+Both builds run the same code. The Chromium manifest swaps the background script for a module service worker, `menus` for `contextMenus`, SVG icons for PNG, and drops `page_action` and the Gecko settings. `lib/browser.js` handles the few runtime differences.
 
 Only the background script writes state. Pages send it messages and re-render on `storage.onChanged`.
 

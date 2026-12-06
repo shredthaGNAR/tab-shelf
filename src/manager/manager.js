@@ -1,3 +1,4 @@
+import { browserName } from "../lib/browser.js";
 import { ensureValid, sortedGroups, tabsInGroup, parseQuery, matchTab, allTags, findDuplicates, INBOX_ID } from "../lib/ops.js";
 import { send, op, el, favicon, hostOf, timeAgo, toast, applyTheme } from "../ui/util.js";
 
@@ -99,7 +100,7 @@ function renderSidebar() {
   if (status.syncError) bits.push(`Sync error: ${status.syncError}`);
   else if (status.syncedAt) {
     bits.push(`Synced ${timeAgo(status.syncedAt)}`);
-    if (status.syncPartial) bits.push(`(${status.syncCount} of ${status.syncTotal} tabs fit in Firefox Sync)`);
+    if (status.syncPartial) bits.push(`(${status.syncCount} of ${status.syncTotal} tabs fit in ${browserName()} Sync)`);
   }
   if (status.aiError) bits.push(`AI: ${status.aiError}`);
   $("sync-status").textContent = bits.join(" ");

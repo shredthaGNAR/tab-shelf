@@ -1,3 +1,4 @@
+import "../lib/browser.js";
 import { search, sortedGroups, ensureValid, INBOX_ID } from "../lib/ops.js";
 import { send, el, favicon, hostOf, applyTheme, toast } from "../ui/util.js";
 

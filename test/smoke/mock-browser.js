@@ -30,14 +30,22 @@
     { id: 3, windowId: 1, url: "https://www.seriouseats.com/pasta?utm_source=x", title: "Pasta recipes", active: false, highlighted: false, pinned: false },
   ];
   window.__opened = [];
-  window.browser = {
+  const api = {
     storage: { local: area("local"), sync: area("sync"), onChanged: storageChanged },
     runtime: {
       getURL: (p) => location.origin + "/src/" + p,
       onMessage,
       async sendMessage(msg) {
-        const rs = onMessage._ls.map((f) => f(msg)).filter((r) => r !== undefined);
-        return rs.length ? await rs[0] : undefined;
+        // Mirrors both styles: a returned promise (Firefox) or `return true`
+        // and a later sendResponse call (Chromium, and what Tab Shelf uses).
+        for (const f of onMessage._ls) {
+          let respond;
+          const response = new Promise((r) => (respond = r));
+          const r = f(msg, {}, respond);
+          if (r === true) return response;
+          if (r !== undefined && r !== false) return r;
+        }
+        return undefined;
       },
       onInstalled: ev(), onStartup: ev(),
       openOptionsPage: async () => window.__opened.push("options"),
@@ -59,5 +67,18 @@
     commands: { onCommand: ev() },
     permissions: { request: async () => true },
   };
+  if (window.__chromium) {
+    // Chromium: only `chrome`, contextMenus instead of menus, no page actions.
+    api.contextMenus = api.menus;
+    delete api.menus;
+    delete api.pageAction;
+    api.action.setTitle = async () => {};
+    window.__badges = {};
+    api.action.setBadgeText = async ({ tabId, text }) => { window.__badges[tabId ?? "global"] = text; };
+    window.chrome = api;
+  } else {
+    api.runtime.getBrowserInfo = async () => ({ name: "Firefox", version: "147.0a1" });
+    window.browser = api;
+  }
   window.__tabs = tabs;
 })();

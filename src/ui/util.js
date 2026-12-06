@@ -1,6 +1,8 @@
 // Shared helpers for extension pages.
 
-export const send = (cmd, data = {}) => browser.runtime.sendMessage({ cmd, ...data });
+import { sendMessage, brandPage } from "../lib/browser.js";
+
+export const send = (cmd, data = {}) => sendMessage({ cmd, ...data });
 export const op = (name, ...args) => send("op", { name, args });
 
 export function el(tag, attrs = {}, ...children) {
@@ -64,6 +66,7 @@ export function toast(msg, ms = 2600) {
 }
 
 export async function applyTheme() {
+  brandPage();
   const { settings } = await browser.storage.local.get("settings");
   const theme = settings?.theme || "auto";
   if (theme === "auto") document.documentElement.removeAttribute("data-theme");

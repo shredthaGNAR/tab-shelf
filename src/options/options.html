@@ -29,9 +29,9 @@
 
     <section>
       <h2>Sync</h2>
-      <label class="check"><input type="checkbox" id="syncEnabled"> Sync with Firefox Sync</label>
-      <p class="muted">Uses your Firefox account. Make sure <em>Add-ons</em> is ticked under Settings › Sync on each device.
-        Firefox Sync gives extensions about 100 KB, which holds roughly 600 to 1,500 tabs. If you save more, the most recently changed ones
+      <label class="check"><input type="checkbox" id="syncEnabled"> <span data-browser-name>Sync with Firefox Sync</span></label>
+      <p class="muted"><span data-browser-name>Uses your Firefox account. Make sure</span> <em data-browser-ext>Add-ons</em> <span data-browser-name>is ticked under Settings › Sync on each device.
+        Firefox Sync gives</span> extensions about 100 KB, which holds roughly 600 to 1,500 tabs. If you save more, the most recently changed ones
         sync and the rest stay safe on this device. Favicons are not synced.</p>
       <div class="row"><button id="syncNow">Sync now</button> <span id="syncStatus" class="muted"></span></div>
     </section>
@@ -64,7 +64,7 @@
     <section>
       <h2>Appearance & shortcuts</h2>
       <label class="field">Theme
-        <select id="theme"><option value="auto">Match Firefox</option><option value="light">Light</option><option value="dark">Dark</option></select>
+        <select id="theme"><option value="auto" data-browser-name>Match Firefox</option><option value="light">Light</option><option value="dark">Dark</option></select>
       </label>
       <p class="muted">Default shortcuts: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> save tab, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd> save window,
         <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> manager, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> popup.
