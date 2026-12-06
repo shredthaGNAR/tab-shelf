@@ -8,6 +8,9 @@ import popupDark from "../assets/shots/popup-dark.png";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const repo = "https://github.com/shredthaGNAR/tab-shelf";
+import { stores } from "../stores";
+const firefoxHref = stores.firefox || "#install";
+const chromeHref = stores.chrome || "#install-chrome";
 
 // Icon paths are 24x24, stroke-based.
 const features = [
@@ -86,7 +89,17 @@ const filters = [
 const faqs = [
   {
     q: "Does it work in regular Firefox, not just Nightly?",
-    a: "Yes. It needs Firefox 128 or newer. Nightly and Developer Edition can install the unsigned build directly. Release Firefox needs a signed copy from addons.mozilla.org, or a temporary install from about:debugging.",
+    a: stores.firefox
+      ? "Yes. It needs Firefox 140 or newer. Install it from addons.mozilla.org in any edition: release, ESR, Beta, Developer Edition or Nightly."
+      : "Yes. It needs Firefox 140 or newer. Nightly and Developer Edition can install the unsigned build directly. Release Firefox needs a signed copy from addons.mozilla.org (on its way), or a temporary install from about:debugging.",
+  },
+  {
+    q: "Does it work in Chrome, Edge or Brave?",
+    a: "Yes, from the same code (Chrome 121 or newer). There is no address bar icon there, so the toolbar button shows a ✓ on pages you've already saved. Sync uses your browser's own sync with Extensions turned on.",
+  },
+  {
+    q: "Why doesn't sync join up in Chrome?",
+    a: "Chrome only syncs an extension's data between copies with the same ID. The Chrome Web Store gives every install the same ID, so store installs sync. A build loaded unpacked gets an ID from its folder path, so it won't sync with other devices. To move to the store version, export a JSON backup first and import it after installing.",
   },
   {
     q: "How many tabs can it sync?",
@@ -111,27 +124,27 @@ const faqs = [
 ];
 ---
 <Base
-  title="Tab Shelf: save tabs and sessions for later in Firefox"
-  description="A free Firefox extension that saves tabs and whole sessions into groups, removes duplicates, syncs with your Firefox account and tags everything with AI."
+  title="Tab Shelf: save tabs and sessions for later in Firefox and Chrome"
+  description="A free extension for Firefox and Chrome that saves tabs and whole sessions into groups, removes duplicates, syncs with your browser account and tags everything with AI."
 >
   <!-- Hero -->
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <span class="pill"><span class="dot"></span> Free · Firefox 128+ · Made for Nightly</span>
+        <span class="pill"><span class="dot"></span> Free · Firefox 140+ · Chrome, Edge &amp; Brave</span>
         <h1>Close tabs <em>without</em> losing them.</h1>
         <p class="lede">
           Tab Shelf saves tabs and whole windows into groups you can search, sort and sync.
           One click in the address bar, one keyboard shortcut, and your tab bar is clear again.
         </p>
         <div class="cta">
-          <a class="btn btn-primary" href="#install">
+          <a class="btn btn-primary" href={firefoxHref}>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Install for Firefox
+            Add to Firefox
           </a>
-          <a class="btn btn-ghost" href={repo}>View source on GitHub</a>
+          <a class="btn btn-ghost" href={chromeHref}>Add to Chrome</a>
         </div>
-        <p class="hint">Press <kbd>Alt</kbd>&nbsp;<kbd>Shift</kbd>&nbsp;<kbd>S</kbd> to shelve a tab.</p>
+        <p class="hint">Press <kbd>Alt</kbd>&nbsp;<kbd>Shift</kbd>&nbsp;<kbd>S</kbd> to shelve a tab. <a href={repo}>Source on GitHub</a>.</p>
       </div>
     </div>
     <div class="wrap stage">
@@ -232,12 +245,12 @@ const faqs = [
       <div class="section-head">
         <span class="eyebrow">Your data, your rules</span>
         <h2>No account. No server. No tracking.</h2>
-        <p class="lede">Tab Shelf has no backend of its own. Your tabs live in Firefox, and the only thing that ever leaves it is what you choose to send.</p>
+        <p class="lede">Tab Shelf has no backend of its own. Your tabs live in your browser, and the only thing that ever leaves it is what you choose to send.</p>
       </div>
       <div class="duo">
         <article class="panel">
-          <h3>Sync through Firefox</h3>
-          <p>Tab Shelf keeps everything locally and mirrors a compact copy into Firefox's own sync storage. Sign in to Firefox, tick <strong>Add-ons</strong> under Settings › Sync on each device, and your shelf follows you.</p>
+          <h3>Sync through your browser</h3>
+          <p>Tab Shelf keeps everything locally and mirrors a compact copy into the browser's own sync storage. Sign in to Firefox and tick <strong>Add-ons</strong> under Settings › Sync (in Chrome, turn on <strong>Extensions</strong> in sync), and your shelf follows you.</p>
           <ul class="ticks">
             <li>Changes merge tab by tab; the newest edit wins</li>
             <li>Deleted tabs stay deleted on every device</li>
@@ -263,39 +276,68 @@ const faqs = [
       <div class="section-head">
         <span class="eyebrow">Install</span>
         <h2>Up and running in a minute.</h2>
-        <p class="lede">Tab Shelf is not on addons.mozilla.org yet, so it installs from a file. Nightly and Developer Edition can keep it installed; release Firefox can try it until the next restart.</p>
+        <p class="lede">
+          {stores.firefox && stores.chrome
+            ? "Get Tab Shelf from your browser's add-on store. It updates itself from there."
+            : "Tab Shelf is on its way to the Firefox and Chrome add-on stores. Until a store listing is live, it installs from a file."}
+        </p>
       </div>
-      <ol class="steps">
-        <li>
-          <h3>Allow unsigned add-ons</h3>
-          <p>In Firefox Nightly or Developer Edition, open <code>about:config</code> and set <code>xpinstall.signatures.required</code> to <code>false</code>.</p>
-        </li>
-        <li>
-          <h3>Download Tab Shelf</h3>
-          <p>Get the latest build, made from the <code>main</code> branch every time it changes.</p>
-          <a class="btn btn-primary small" href={`${base}/tab-shelf.xpi`} download>Download tab-shelf.xpi</a>
-        </li>
-        <li>
-          <h3>Install from file</h3>
-          <p>Open <code>about:addons</code>, click ⚙ › <em>Install Add-on From File…</em> and pick the file you downloaded.</p>
-        </li>
-        <li>
-          <h3>Pin the icon</h3>
-          <p>If the shelf icon hides in the address bar's … menu, right-click it and choose <em>Pin to Address Bar</em>.</p>
-        </li>
-      </ol>
+
+      <div class="duo stores">
+        <article class="panel">
+          <h3>Firefox</h3>
+          <p>Firefox 140 or newer, on any edition.</p>
+          {stores.firefox ? (
+            <a class="btn btn-primary small" href={stores.firefox}>Get it on addons.mozilla.org</a>
+          ) : (
+            <>
+              <p class="soon">Coming soon to addons.mozilla.org.</p>
+              <a class="btn btn-primary small" href={`${base}/tab-shelf.xpi`} download>Download tab-shelf.xpi</a>
+            </>
+          )}
+        </article>
+        <article id="install-chrome" class="panel">
+          <h3>Chrome, Edge and Brave</h3>
+          <p>Chrome 121 or newer. Edge and Brave install from the Chrome Web Store too.</p>
+          {stores.chrome ? (
+            <a class="btn btn-primary small" href={stores.chrome}>Get it on the Chrome Web Store</a>
+          ) : (
+            <>
+              <p class="soon">Coming soon to the Chrome Web Store.</p>
+              <a class="btn btn-primary small" href={`${base}/tab-shelf-chromium.zip`} download>Download tab-shelf-chromium.zip</a>
+            </>
+          )}
+        </article>
+      </div>
+
       <div class="alt-install">
-        <details>
-          <summary>Just trying it out in release Firefox?</summary>
-          <p>Open <code>about:debugging#/runtime/this-firefox</code>, click <em>Load Temporary Add-on…</em> and pick the downloaded file. It stays until Firefox restarts.</p>
+        <details open={!stores.firefox}>
+          <summary>Install the Firefox file (Nightly or Developer Edition)</summary>
+          <ol class="plain">
+            <li>Open <code>about:config</code> and set <code>xpinstall.signatures.required</code> to <code>false</code>.</li>
+            <li>Download <a href={`${base}/tab-shelf.xpi`} download>tab-shelf.xpi</a>, built from the <code>main</code> branch every time it changes.</li>
+            <li>Open <code>about:addons</code>, click ⚙ › <em>Install Add-on From File…</em> and pick the file.</li>
+            <li>If the shelf icon hides in the address bar's … menu, right-click it and choose <em>Pin to Address Bar</em>.</li>
+          </ol>
+          <p>Release Firefox can try the file until the next restart: open <code>about:debugging#/runtime/this-firefox</code>, click <em>Load Temporary Add-on…</em> and pick it.</p>
+        </details>
+        <details open={!stores.chrome}>
+          <summary>Install the Chromium file (load unpacked)</summary>
+          <ol class="plain">
+            <li>Download <a href={`${base}/tab-shelf-chromium.zip`} download>tab-shelf-chromium.zip</a> and unzip it into a folder you'll keep.</li>
+            <li>Open <code>chrome://extensions</code> (or <code>edge://extensions</code>, <code>brave://extensions</code>) and turn on <em>Developer mode</em>.</li>
+            <li>Click <em>Load unpacked</em> and pick the unzipped folder.</li>
+          </ol>
+          <p>An unpacked copy gets its ID from the folder path, so its data won't sync with your other devices. The Web Store version will. To switch later, export a JSON backup, install from the store, and import it.</p>
         </details>
         <details>
           <summary>Building from source</summary>
           <pre><code>git clone {repo}.git
 cd tab-shelf
 npm install
-npm start        # runs Firefox Nightly with the extension loaded
-npm run build    # makes dist/tab_shelf-*.zip</code></pre>
+npm start               # runs Firefox Nightly with the extension loaded
+npm run build           # Firefox: dist/tab_shelf-*.zip
+npm run build:chromium  # Chrome, Edge, Brave: dist/tab-shelf-chromium-*.zip</code></pre>
         </details>
       </div>
     </div>
@@ -325,8 +367,8 @@ npm run build    # makes dist/tab_shelf-*.zip</code></pre>
       <div class="bars" aria-hidden="true"><span></span><span></span><span></span></div>
       <h2>Give your tab bar a break.</h2>
       <div class="cta">
-        <a class="btn btn-primary" href="#install">Install Tab Shelf</a>
-        <a class="btn btn-ghost" href={repo}>Star on GitHub</a>
+        <a class="btn btn-primary" href={firefoxHref}>Add to Firefox</a>
+        <a class="btn btn-ghost" href={chromeHref}>Add to Chrome</a>
       </div>
     </div>
   </section>
@@ -449,6 +491,9 @@ npm run build    # makes dist/tab_shelf-*.zip</code></pre>
   .steps p { color: var(--muted); font-size: 16px; }
   .btn.small { padding: 10px 16px; font-size: 15px; margin-top: 16px; }
   .alt-install { display: grid; gap: 12px; margin-top: 24px; }
+  .stores .panel > p { margin-bottom: 4px; }
+  .soon { font-size: 15px; }
+  .plain { margin: 0 0 14px; padding-left: 22px; color: var(--muted); display: grid; gap: 8px; }
   pre { margin: 14px 0 0; padding: 16px 18px; background: var(--code-bg); border-radius: 10px; overflow-x: auto; font-size: 14px; line-height: 1.6; }
   pre code { background: none; padding: 0; }
 

@@ -22,7 +22,7 @@ const mock = fs.readFileSync(path.join(root, "test/smoke/mock-browser.js"), "utf
 
 const browser = await chromium.launch();
 const errors = [];
-async function open(page, file, { width = 1200, height = 800, scheme = "light" } = {}) {
+async function open(page, file, { width = 1200, height = 800, scheme = "light", init = "" } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: scheme });
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(`${file}: ${e.message}`));
@@ -30,6 +30,7 @@ async function open(page, file, { width = 1200, height = 800, scheme = "light" }
   p.on("dialog", (d) => d.accept(d.type() === "prompt" ? "Research" : undefined));
   if (CHROMIUM) await p.addInitScript("window.__chromium = true;");
   await p.addInitScript(mock);
+  if (init) await p.addInitScript(init);
   // Run the real background script in the same page so messages reach it.
   await p.addInitScript(`window.__bg = import("${base}/src/background.js").then(() => browser.runtime.onInstalled._fire({ reason: "update" }));`);
   await p.goto(`${base}/src/${file}`);
@@ -154,6 +155,22 @@ const settings = await p.evaluate(() => browser.storage.local._data().settings);
 check(settings.ai.apiKey === "sk-test", "options saves API key locally");
 check(!JSON.stringify(await p.evaluate(() => browser.storage.sync._data())).includes("sk-test"), "API key never reaches storage.sync");
 await p.screenshot({ path: path.join(out, "options.png"), fullPage: true });
+if (!CHROMIUM) {
+  // Firefox 140+ data consent: asked for with the host permission, and AI
+  // tagging refuses to send anything once the user withdraws it.
+  const consentMock = `window.__granted = [];
+    browser.permissions.getAll = async () => ({ origins: [], permissions: [], data_collection: window.__granted });
+    browser.permissions.request = async (r) => ((window.__req = r), true);`;
+  p = await open(null, "options/options.html", { width: 900, height: 1100, init: consentMock });
+  await p.evaluate((s) => browser.storage.local.set({ state: s }), st);
+  await p.fill("#apiKey", "sk-test");
+  await p.click("#saveAi");
+  await p.waitForTimeout(300);
+  const req = await p.evaluate(() => window.__req);
+  check(req?.data_collection?.includes("browsingActivity") && req.origins?.length === 1, "saving a key asks for host access and browsingActivity consent together");
+  const refused = await p.evaluate(() => browser.runtime.sendMessage({ cmd: "aiTag", ids: null, onlyUntagged: false }).then((r) => r?.error || "", (e) => String(e)));
+  check(/needs your OK/.test(refused), "AI tagging sends nothing without data consent");
+}
 
 await browser.close();
 server.close();
