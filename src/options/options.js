@@ -54,8 +54,16 @@ function aiForm() {
   };
 }
 
-// Ask Firefox for permission to reach the API host. Must run in a click handler.
-async function ensureHostPermission(baseUrl) {
+// Firefox 140+ has built-in consent for data an extension sends out. AI
+// tagging sends tab titles and URLs ("browsingActivity"), which the manifest
+// declares as optional, so it is asked for together with the host permission.
+// Chromium has no such API. Checked once at load: permissions.request has to be
+// the first await in the click handler or Firefox loses the user gesture.
+let dataConsent = false;
+browser.permissions.getAll().then((p) => (dataConsent = Array.isArray(p?.data_collection)), () => {});
+
+// Ask for permission to reach the API host (and, in Firefox, to send tab data).
+async function ensureAiPermissions(baseUrl) {
   let origin;
   try {
     const u = new URL(baseUrl);
@@ -63,8 +71,10 @@ async function ensureHostPermission(baseUrl) {
   } catch {
     throw new Error("The API base URL is not a valid URL");
   }
-  const granted = await browser.permissions.request({ origins: [origin] });
-  if (!granted) throw new Error(`Permission to reach ${origin} was declined`);
+  const req = { origins: [origin] };
+  if (dataConsent) req.data_collection = ["browsingActivity"];
+  const granted = await browser.permissions.request(req);
+  if (!granted) throw new Error(dataConsent ? `Tab Shelf needs permission to reach ${origin} and send it tab titles and URLs` : `Permission to reach ${origin} was declined`);
 }
 
 function aiMsg(text, cls = "muted") {
@@ -75,7 +85,7 @@ function aiMsg(text, cls = "muted") {
 $("saveAi").addEventListener("click", async () => {
   const ai = aiForm();
   try {
-    await ensureHostPermission(ai.baseUrl);
+    if (ai.apiKey) await ensureAiPermissions(ai.baseUrl);
     await save({ ai });
     aiMsg(ai.apiKey ? "Saved." : "Saved. AI tagging is off until you add a key.", "ok");
   } catch (e) {
@@ -86,7 +96,7 @@ $("saveAi").addEventListener("click", async () => {
 $("testAi").addEventListener("click", async () => {
   const ai = aiForm();
   try {
-    await ensureHostPermission(ai.baseUrl);
+    await ensureAiPermissions(ai.baseUrl);
     aiMsg("Testing…");
     const tags = await send("testAI", { ai });
     aiMsg(`Works. Sample tags: ${tags.map((t) => "#" + t).join(" ")}`, "ok");
