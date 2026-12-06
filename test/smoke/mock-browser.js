@@ -65,7 +65,7 @@
     pageAction: { setIcon: async () => {}, setTitle: async () => {}, onClicked: ev() },
     menus: { create() {}, removeAll: async () => {}, onClicked: ev() },
     commands: { onCommand: ev() },
-    permissions: { request: async () => true, getAll: async () => ({ origins: [], permissions: [] }) },
+    permissions: { request: async () => true },
   };
   if (window.__chromium) {
     // Chromium: only `chrome`, contextMenus instead of menus, no page actions.
