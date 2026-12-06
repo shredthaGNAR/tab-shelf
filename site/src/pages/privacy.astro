@@ -2,27 +2,31 @@
 import Base from "../layouts/Base.astro";
 const repo = "https://github.com/shredthaGNAR/tab-shelf";
 ---
-<Base title="Privacy · Tab Shelf" description="What Tab Shelf stores, what it syncs and what it sends, in plain words.">
+<Base title="Privacy policy · Tab Shelf" description="Tab Shelf's privacy policy: what it stores, what it syncs and what it sends, in plain words.">
   <article class="wrap prose">
-    <span class="eyebrow">Privacy</span>
+    <span class="eyebrow">Privacy policy</span>
     <h1>Your tabs stay yours.</h1>
     <p class="lede">Tab Shelf has no server, no account and no analytics. This page explains exactly where your data goes.</p>
 
     <h2>What is stored</h2>
-    <p>The tabs you save (title, URL, favicon, tags, notes and when you saved them), your groups, and your settings. All of it lives in the extension's storage inside your Firefox profile.</p>
+    <p>The tabs you save (title, URL, favicon address, tags, notes and when you saved them), your groups, and your settings. All of it lives in the extension's storage inside your browser profile, on your device. Tab Shelf has no server, so the developer never receives any of it.</p>
 
     <h2>What is synced</h2>
-    <p>If you use Firefox Sync with <strong>Add-ons</strong> ticked, Tab Shelf puts a compact copy of your groups and tabs (without favicons) into Firefox's extension sync storage. Mozilla carries it between your devices, encrypted with your Firefox account, the same way it syncs other add-on data. Tab Shelf never sees your Firefox account.</p>
+    <p>If sync is on in Tab Shelf's settings and your browser syncs extension data, Tab Shelf puts a compact copy of your groups and tabs (without favicons) into the browser's extension sync storage (<code>storage.sync</code>). In Firefox, Mozilla carries it between your devices through your Firefox account when <strong>Add-ons</strong> is ticked in Sync, encrypted the same way as other add-on data. In Chrome, Edge or Brave, the browser's own sync carries it when <strong>Extensions</strong> is turned on, under that company's privacy policy. Tab Shelf never sees your browser account. You can turn sync off in Tab Shelf's settings.</p>
 
     <h2>What is sent to an AI service</h2>
-    <p>Nothing, unless you add an API key. If you do, the title and URL of the tabs being tagged, plus your existing tag names, are sent to the API base URL you entered (OpenAI by default). That service's own privacy policy then applies. If you point it at a local model such as Ollama or LM Studio, nothing leaves your computer.</p>
-    <p>Your API key is kept in local storage on that device. It is not synced and not included in exports.</p>
+    <p>Nothing, unless you turn on AI tagging by adding an API key. AI tagging is optional, and the browser asks for your permission first: Firefox asks you to allow sharing browsing activity and access to the API's address, and Chrome asks for access to that address. You can take that permission back at any time (in Firefox, <code>about:addons</code> › Tab Shelf › Permissions and data).</p>
+    <p>Once it is on, the title and URL of the saved tabs being tagged, plus your existing tag names, are sent to the API base URL you entered (OpenAI by default), only when tabs are tagged. Page contents are never sent. That service's own privacy policy then applies to what it receives. If you point it at a local model such as Ollama or LM Studio, nothing leaves your computer.</p>
+    <p>Your API key is kept in local storage on that device and is sent only to the API you chose, to sign in to it. It is not synced and not included in exports.</p>
 
     <h2>What is not collected</h2>
-    <p>No telemetry, no analytics, no crash reporting, no ads. The only network requests Tab Shelf makes are the AI calls you set up and loading each saved tab's favicon from the site it came from (sent without a referrer). This website has no cookies or trackers either.</p>
+    <p>No telemetry, no analytics, no crash reporting, no ads. Tab Shelf does not sell or share your data, and does not use it for anything except the features described here. The only network requests it makes are the AI calls you set up and loading each saved tab's favicon from the site it came from (sent without a referrer). This website has no cookies or trackers either.</p>
 
     <h2>Removing your data</h2>
-    <p>Export a backup if you want one, then remove the extension from <code>about:addons</code>. Firefox deletes its local storage with it. Synced data is cleared when you remove it from your other devices.</p>
+    <p>Export a backup if you want one, then remove the extension (<code>about:addons</code> in Firefox, <code>chrome://extensions</code> in Chrome). The browser deletes its local storage with it. Synced data is cleared when you remove it from your other devices. Data sent for AI tagging is held by the AI service under its own terms.</p>
+
+    <h2>Changes</h2>
+    <p>If this policy changes, the new version will be posted on this page and noted in the release notes. Last updated 6 December 2026.</p>
 
     <p class="small">Questions? <a href={`${repo}/issues`}>Open an issue on GitHub.</a> The full source is at <a href={repo}>{repo.replace("https://", "")}</a>.</p>
   </article>

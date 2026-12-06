@@ -15,7 +15,10 @@ A Manifest V3 extension for saving tabs and whole sessions for later. Built for 
 - **Firefox Sync.** Uses `storage.sync`, so it rides on your Firefox account with no extra server.
 - **AI tagging.** Tags tabs with an OpenAI-compatible chat API using your own key, automatically on save or on demand.
 
-## Install in Firefox Nightly
+## Install in Firefox
+
+Needs Firefox 140 or newer. Once the addons.mozilla.org listing is live, install it from there in any Firefox edition. Until then, or to run the latest `main` in Nightly:
+
 
 1. Download or clone this repo.
 2. Open `about:debugging#/runtime/this-firefox` and click **Load Temporary Add-on…**.
@@ -24,7 +27,7 @@ A Manifest V3 extension for saving tabs and whole sessions for later. Built for 
 Temporary add-ons are removed when Firefox restarts. To keep it installed in Nightly (or Developer Edition):
 
 1. In `about:config`, set `xpinstall.signatures.required` to `false`.
-2. Run `npm install && npm run build` to make `dist/tab_shelf-0.1.0.zip`.
+2. Run `npm install && npm run build` to make `dist/tab_shelf-0.2.0.zip`.
 3. Open `about:addons`, click ⚙ › **Install Add-on From File…**, and pick the zip.
 
 Or run `npm start` to launch Nightly with the extension loaded via `web-ext`.
@@ -33,7 +36,10 @@ After installing, the urlbar icon may sit behind the `…` page actions menu. Ri
 
 ## Install in Chrome, Edge or Brave
 
-1. Get the Chromium build: download `tab-shelf-chromium.zip` from the website, or run `npm install && npm run build:chromium` to make `dist/tab-shelf-chromium-0.1.0.zip` (and the unpacked folder `dist/chromium`).
+Once the Chrome Web Store listing is live, install it from there. Until then, load it unpacked:
+
+
+1. Get the Chromium build: download `tab-shelf-chromium.zip` from the website, or run `npm install && npm run build:chromium` to make `dist/tab-shelf-chromium-0.2.0.zip` (and the unpacked folder `dist/chromium`).
 2. Unzip it into a folder you will keep.
 3. Open `chrome://extensions` (`edge://extensions` in Edge, `brave://extensions` in Brave) and turn on **Developer mode**.
 4. Click **Load unpacked** and pick the unzipped folder (the one with `manifest.json` in it).
@@ -43,7 +49,7 @@ Needs Chrome 121 or newer. Click the puzzle icon in the toolbar and pin Tab Shel
 What differs from Firefox:
 
 - **No address bar icon.** Chromium has no page actions, so the toolbar button does that job: it shows a blue ✓ on pages already on your shelf (hover it to see which group), and clicking it opens the popup with **Save this tab**.
-- **Sync** uses Chrome Sync (or Edge/Brave sync) through the same `storage.sync`, with the same 100 KB limit. Turn on **Extensions** in your browser's sync settings. Extensions loaded unpacked get their ID from the folder path, so sync only joins up across devices once the extension is installed from a store, or when you add a fixed `key` to the manifest.
+- **Sync** uses Chrome Sync (or Edge/Brave sync) through the same `storage.sync`, with the same 100 KB limit. Turn on **Extensions** in your browser's sync settings. Chrome only syncs data between copies with the same extension ID. Every Chrome Web Store install shares one ID, so store installs sync across devices (Edge and Brave can install from the Chrome Web Store too). A copy loaded unpacked gets its ID from its folder path, so it won't sync with other devices; to move to the store version, export a JSON backup, install from the store and import it. (The Web Store rejects packages with a `key` in the manifest, so the build doesn't add one.)
 - **Context menus** offer save page, link and window from the page, but not from the tab strip (Chromium has no tab context menu for extensions).
 - **Restoring a big group** loads the tabs straight away; Chromium cannot open them unloaded like Firefox does.
 - **Shortcuts** can be changed at `chrome://extensions/shortcuts`.
@@ -108,6 +114,8 @@ Only the background script writes state. Pages send it messages and re-render on
 
 The project site lives in `site/` (Astro) and deploys to GitHub Pages from `.github/workflows/site.yml`. See `site/README.md`.
 
-## Publishing note
+## Store listings
 
-The manifest declares `data_collection_permissions: none`, which is right while AI tagging is off. AI tagging sends titles and URLs to the service you configure. Before listing on addons.mozilla.org, add `browsingActivity` as an optional data collection permission and request it when AI tagging is enabled.
+Everything for addons.mozilla.org and the Chrome Web Store lives in [`store/`](store/): listing copy, permission justifications, privacy answers, reviewer notes, images and the step-by-step submission guide. `npm run store:assets` re-renders the screenshots and promo tiles from the real pages; `npm run store:package` builds both upload files into `dist/`.
+
+AI tagging is the only feature that sends anything out (tab titles and URLs, to the API you configure). The Firefox manifest declares that as optional `browsingActivity` data collection, and the settings page asks for it, together with access to the API host, when you save a key. Tagging stops if you withdraw it in `about:addons`.
