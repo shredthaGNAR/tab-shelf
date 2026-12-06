@@ -36,6 +36,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           <span>Tab Shelf</span>
         </a>
         <nav aria-label="Main">
+          <a href={`${base}/#browsers`}>Browsers</a>
           <a href={`${base}/#features`}>Features</a>
           <a href={`${base}/#shortcuts`}>Shortcuts</a>
           <a href={`${base}/#install`}>Install</a>
@@ -52,7 +53,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </main>
     <footer class="footer">
       <div class="wrap footer-inner">
-        <p>Tab Shelf is a free Firefox extension. Not affiliated with Mozilla.</p>
+        <p>Tab Shelf is a free extension for Firefox, Chrome, Edge and Brave. Not affiliated with Mozilla, Google, Microsoft or Brave.</p>
         <p>
           <a href={repo}>Source</a> ·
           <a href={`${repo}/issues`}>Report a bug</a> ·

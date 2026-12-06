@@ -10,6 +10,11 @@ const repo = "https://github.com/shredthaGNAR/tab-shelf";
 
     <h2>What is stored</h2>
     <p>The tabs you save (title, URL, favicon, tags, notes and when you saved them), your groups, and your settings. All of it lives in the extension's storage inside your Firefox profile.</p>
+    <p>The tabs you save (title, URL, favicon, tags, notes and when you saved them), your groups, and your settings. All of it lives in the extension's storage inside your browser profile.</p>
+
+    <h2>What is synced</h2>
+    <p>If you use Firefox Sync with <strong>Add-ons</strong> ticked, Tab Shelf puts a compact copy of your groups and tabs (without favicons) into Firefox's extension sync storage. Mozilla carries it between your devices, encrypted with your Firefox account, the same way it syncs other add-on data. Tab Shelf never sees your Firefox account. In Chrome, Edge and Brave it works the same way through that browser's sync (Google, Microsoft or Brave carries the data between your devices).</p>
+    <p>The tabs you save (title, URL, favicon address, tags, notes and when you saved them), your groups, and your settings. All of it lives in the extension's storage inside your browser profile, on your device. Tab Shelf has no server, so the developer never receives any of it.</p>
 
     <h2>What is synced</h2>
     <p>If you use Firefox Sync with <strong>Add-ons</strong> ticked, Tab Shelf puts a compact copy of your groups and tabs (without favicons) into Firefox's extension sync storage. Mozilla carries it between your devices, encrypted with your Firefox account, the same way it syncs other add-on data. Tab Shelf never sees your Firefox account.</p>
@@ -23,6 +28,11 @@ const repo = "https://github.com/shredthaGNAR/tab-shelf";
 
     <h2>Removing your data</h2>
     <p>Export a backup if you want one, then remove the extension from <code>about:addons</code>. Firefox deletes its local storage with it. Synced data is cleared when you remove it from your other devices.</p>
+    <p>Export a backup if you want one, then remove the extension from <code>about:addons</code> (or <code>chrome://extensions</code>). The browser deletes its local storage with it. Synced data is cleared when you remove it from your other devices.</p>
+    <p>Export a backup if you want one, then remove the extension (<code>about:addons</code> in Firefox, <code>chrome://extensions</code> in Chrome). The browser deletes its local storage with it. Synced data is cleared when you remove it from your other devices. Data sent for AI tagging is held by the AI service under its own terms.</p>
+
+    <h2>Changes</h2>
+    <p>If this policy changes, the new version will be posted on this page and noted in the release notes. Last updated 6 December 2026.</p>
 
     <p class="small">Questions? <a href={`${repo}/issues`}>Open an issue on GitHub.</a> The full source is at <a href={repo}>{repo.replace("https://", "")}</a>.</p>
   </article>
