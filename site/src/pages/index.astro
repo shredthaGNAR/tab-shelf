@@ -8,6 +8,9 @@ import popupDark from "../assets/shots/popup-dark.png";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const repo = "https://github.com/shredthaGNAR/tab-shelf";
+import { stores } from "../stores";
+const firefoxHref = stores.firefox || "#install-firefox";
+const chromiumHref = stores.chrome || "#install-chromium";
 
 // Icon paths are 24x24, stroke-based.
 const features = [
@@ -84,7 +87,7 @@ const filters = [
 ];
 
 const browsers = [
-  { name: "Firefox", min: "128+", note: "Nightly, Developer Edition and release", file: "tab-shelf.xpi", color: "var(--amber)" },
+  { name: "Firefox", min: "140+", note: "Release, ESR, Developer Edition and Nightly", file: "tab-shelf.xpi", color: "var(--amber)" },
   { name: "Chrome", min: "121+", note: "Plus Chromium", file: "tab-shelf-chromium.zip", color: "var(--blue)" },
   { name: "Edge", min: "121+", note: "Same Chromium build", file: "tab-shelf-chromium.zip", color: "var(--green)" },
   { name: "Brave", min: "Current", note: "Same Chromium build", file: "tab-shelf-chromium.zip", color: "var(--red)" },
@@ -99,22 +102,26 @@ const compat = [
   ["Keyboard shortcuts", true, true],
   ["Saved-page indicator", "Icon in the address bar", "✓ badge on the toolbar button"],
   ["Right-click to save", "Pages, links and tabs", "Pages and links"],
-  ["Sync between devices", "Firefox Sync", "Chrome, Edge or Brave sync, once installed from a store"],
+  ["Sync between devices", "Firefox Sync", "Chrome, Edge or Brave sync, when installed from the Chrome Web Store"],
   ["Restoring big groups", "Tabs open unloaded until you visit them", "Tabs load straight away"],
 ];
 
 const faqs = [
   {
     q: "Does it work in Chrome, Edge or Brave?",
-    a: "Yes! The Chromium build runs the same code as the Firefox one. It needs Chrome or Edge 121 or newer, or a current Brave, Vivaldi or Opera. Download tab-shelf-chromium.zip, unzip it, and load the folder from the Extensions page with Developer mode on.",
+    a: stores.chrome
+      ? "Yes! The Chromium build runs the same code as the Firefox one. It needs Chrome or Edge 121 or newer, or a current Brave, Vivaldi or Opera. Install it from the Chrome Web Store; Edge and Brave can install from there too."
+      : "Yes! The Chromium build runs the same code as the Firefox one. It needs Chrome or Edge 121 or newer, or a current Brave, Vivaldi or Opera. Until the Chrome Web Store listing is live, download tab-shelf-chromium.zip, unzip it, and load the folder from the Extensions page with Developer mode on.",
   },
   {
-    q: "Why doesn't sync work in Chrome yet?",
-    a: "Chrome only syncs an extension's data between copies with the same extension ID. A Load unpacked install gets its ID from the folder it lives in, so each device ends up with a different one. Everything still works on each device, and sync will join up once Tab Shelf is in the Chrome Web Store.",
+    q: "Why doesn't sync join up in Chrome?",
+    a: "Chrome only syncs an extension's data between copies with the same extension ID. Every Chrome Web Store install shares one ID, so store installs sync across devices. A Load unpacked install gets its ID from the folder it lives in, so it won't sync with other devices. To move to the store version, export a JSON backup first and import it after installing.",
   },
   {
     q: "Does it work in regular Firefox, not just Nightly?",
-    a: "Yes. It needs Firefox 128 or newer. Nightly and Developer Edition can install the unsigned build directly. Release Firefox needs a signed copy from addons.mozilla.org, or a temporary install from about:debugging.",
+    a: stores.firefox
+      ? "Yes. It needs Firefox 140 or newer. Install it from addons.mozilla.org in any edition: release, ESR, Beta, Developer Edition or Nightly."
+      : "Yes. It needs Firefox 140 or newer. Nightly and Developer Edition can install the unsigned build directly. Release Firefox needs a signed copy from addons.mozilla.org (on its way), or a temporary install from about:debugging.",
   },
   {
     q: "How many tabs can it sync?",
@@ -154,11 +161,11 @@ const faqs = [
           In Firefox, Chrome, Edge and Brave.
         </p>
         <div class="cta">
-          <a class="btn btn-primary" href="#install">
+          <a class="btn btn-primary" href={firefoxHref}>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Install for Firefox
           </a>
-          <a class="btn btn-primary btn-alt" href="#install-chromium">
+          <a class="btn btn-primary btn-alt" href={chromiumHref}>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Install for Chrome, Edge &amp; Brave
           </a>
@@ -341,10 +348,18 @@ const faqs = [
       <div class="section-head">
         <span class="eyebrow">Install</span>
         <h2>Up and running in a minute.</h2>
-        <p class="lede">Tab Shelf isn't in the add-on stores yet, so it installs from a file. Both builds are made from the <code>main</code> branch every time it changes.</p>
+        <p class="lede">
+          {stores.firefox && stores.chrome
+            ? "Get Tab Shelf from your browser's add-on store, and it keeps itself up to date. The files below are the latest builds from the main branch, for trying changes early."
+            : "Tab Shelf is on its way to addons.mozilla.org and the Chrome Web Store. Until a listing is live, it installs from a file. Both builds are made from the main branch every time it changes."}
+        </p>
       </div>
       <h3 class="install-for" id="install-firefox">Firefox</h3>
-      <p class="install-note">Nightly and Developer Edition can keep it installed. Release Firefox can try it until the next restart.</p>
+      {stores.firefox ? (
+        <p class="install-note">Firefox 140 or newer. <a class="btn btn-primary small store-btn" href={stores.firefox}>Get it on addons.mozilla.org</a></p>
+      ) : (
+        <p class="install-note">Firefox 140 or newer. Coming soon to addons.mozilla.org. Until then, Nightly and Developer Edition can keep the file installed, and release Firefox can try it until the next restart.</p>
+      )}
       <ol class="steps">
         <li>
           <h3>Allow unsigned add-ons</h3>
@@ -365,7 +380,11 @@ const faqs = [
         </li>
       </ol>
       <h3 class="install-for" id="install-chromium">Chrome, Edge and Brave</h3>
-      <p class="install-note">Needs Chrome or Edge 121 or newer, or a current Brave. Opera and Vivaldi use the same build.</p>
+      {stores.chrome ? (
+        <p class="install-note">Needs Chrome or Edge 121 or newer, or a current Brave. <a class="btn btn-primary small store-btn" href={stores.chrome}>Get it on the Chrome Web Store</a></p>
+      ) : (
+        <p class="install-note">Needs Chrome or Edge 121 or newer, or a current Brave. Opera and Vivaldi use the same build. Coming soon to the Chrome Web Store. A copy loaded unpacked works fully but won't sync with your other devices; the store version will.</p>
+      )}
       <ol class="steps">
         <li>
           <h3>Download Tab Shelf</h3>
@@ -582,6 +601,7 @@ npm run build:chromium  # Chromium: dist/chromium, plus a zip</code></pre>
   .steps h3 { margin-bottom: 8px; }
   .install-for { font-size: 22px; margin: 8px 0 4px; }
   .install-note { color: var(--muted); margin-bottom: 16px; }
+  .store-btn { margin: 0 0 0 12px; vertical-align: middle; }
   .steps + .install-for { margin-top: 40px; }
   .steps p { color: var(--muted); font-size: 16px; }
   .btn.small { padding: 10px 16px; font-size: 15px; margin-top: 16px; }
