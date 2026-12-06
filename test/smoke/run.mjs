@@ -7,7 +7,9 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "../..");
-const out = process.argv[2] || path.join(root, "test/smoke/out");
+// --chromium runs the same flows with a Chromium-shaped API (chrome.*, contextMenus, no page actions).
+const CHROMIUM = process.argv.includes("--chromium");
+const out = process.argv.slice(2).find((a) => !a.startsWith("--")) || path.join(root, "test/smoke/out", CHROMIUM ? "chromium" : "firefox");
 fs.mkdirSync(out, { recursive: true });
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json" };
 const server = http.createServer((req, res) => {
@@ -26,6 +28,7 @@ async function open(page, file, { width = 1200, height = 800, scheme = "light" }
   p.on("pageerror", (e) => errors.push(`${file}: ${e.message}`));
   p.on("console", (m) => m.type() === "error" && errors.push(`${file}: ${m.text()}`));
   p.on("dialog", (d) => d.accept(d.type() === "prompt" ? "Research" : undefined));
+  if (CHROMIUM) await p.addInitScript("window.__chromium = true;");
   await p.addInitScript(mock);
   // Run the real background script in the same page so messages reach it.
   await p.addInitScript(`window.__bg = import("${base}/src/background.js").then(() => browser.runtime.onInstalled._fire({ reason: "update" }));`);
@@ -42,6 +45,11 @@ await p.click("#save-tab");
 await p.waitForTimeout(300);
 let st = await p.evaluate(() => browser.storage.local._data().state);
 check(Object.keys(st.tabs).length === 1, "popup saves the current tab");
+if (CHROMIUM) {
+  await p.evaluate(() => browser.tabs.onActivated._fire({ tabId: 1 }));
+  await p.waitForTimeout(200);
+  check(await p.evaluate(() => window.__badges[1] === "✓"), "toolbar badge marks a saved page (Chromium)");
+}
 await p.click("#save-window");
 await p.waitForTimeout(300);
 st = await p.evaluate(() => browser.storage.local._data().state);
@@ -153,4 +161,4 @@ if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
 }
-console.log("smoke test passed");
+console.log(`smoke test passed (${CHROMIUM ? "chromium" : "firefox"} API)`);

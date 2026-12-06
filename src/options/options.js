@@ -1,3 +1,4 @@
+import "../lib/browser.js";
 import { ensureValid, sortedGroups } from "../lib/ops.js";
 import { send, el, applyTheme, timeAgo } from "../ui/util.js";
 import { DEFAULT_SETTINGS } from "../lib/store.js";

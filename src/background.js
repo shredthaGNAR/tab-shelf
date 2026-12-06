@@ -1,3 +1,4 @@
+import { isChromium, menus, onMessage } from "./lib/browser.js";
 import * as ops from "./lib/ops.js";
 import { mutate, loadState, loadSettings, saveSettings, setStatus, STATE_KEY, SETTINGS_KEY } from "./lib/store.js";
 import { pack, unpack, staleKeys } from "./lib/syncpack.js";
@@ -102,7 +103,8 @@ async function openTabs({ ids, newWindow, remove }) {
     const t = tabs[i];
     const props = { url: t.url, windowId, active: i === 0 && !newWindow };
     // Load lazily so restoring a big group does not hit the network at once.
-    if (!props.active && tabs.length > 1 && /^https?:/.test(t.url)) Object.assign(props, { discarded: true, title: t.title });
+    // (Firefox only: Chromium's tabs.create has no discarded/title options.)
+    if (!isChromium && !props.active && tabs.length > 1 && /^https?:/.test(t.url)) Object.assign(props, { discarded: true, title: t.title });
     try {
       await browser.tabs.create(props);
     } catch {
@@ -227,16 +229,24 @@ async function syncNow() {
 
 // ---------------------------------------------------------------- page action
 
+// Firefox shows a save icon in the address bar (pageAction). Chromium has no
+// page actions, so there the toolbar button gets a per-tab check mark badge
+// and tooltip when the page is already on the shelf.
 async function refreshPageAction(tabId, url) {
   try {
-    if (!ops.isSaveableUrl(url) || url.startsWith(MANAGER_URL)) return;
+    const saveable = ops.isSaveableUrl(url) && !url.startsWith(MANAGER_URL);
+    if (!saveable && !isChromium) return;
     const state = await loadState();
-    const saved = ops.findTabByUrl(state, url);
-    await browser.pageAction.setIcon({ tabId, path: saved ? "icons/saved.svg" : "icons/save.svg" });
-    await browser.pageAction.setTitle({
-      tabId,
-      title: saved ? `Saved in "${state.groups[saved.groupId]?.name}" (click to view)` : "Save tab to Tab Shelf",
-    });
+    const saved = saveable && ops.findTabByUrl(state, url);
+    const where = saved && `Saved in "${state.groups[saved.groupId]?.name}"`;
+    if (browser.pageAction) {
+      await browser.pageAction.setIcon({ tabId, path: saved ? "icons/saved.svg" : "icons/save.svg" });
+      await browser.pageAction.setTitle({ tabId, title: saved ? `${where} (click to view)` : "Save tab to Tab Shelf" });
+    } else {
+      await browser.action.setTitle({ tabId, title: saved ? `Tab Shelf · ${where}` : "Tab Shelf" });
+      if (saved) await browser.action.setBadgeBackgroundColor({ tabId, color: "#5b8def" });
+      await browser.action.setBadgeText({ tabId, text: saved ? "✓" : null });
+    }
   } catch {
     // Tab may have closed.
   }
@@ -247,7 +257,7 @@ async function refreshActivePageActions() {
   await Promise.all(tabs.map((t) => refreshPageAction(t.id, t.url)));
 }
 
-browser.pageAction.onClicked.addListener(async (tab) => {
+browser.pageAction?.onClicked.addListener(async (tab) => {
   const state = await loadState();
   const saved = ops.findTabByUrl(state, tab.url);
   if (saved) await openManager(saved.url);
@@ -265,14 +275,17 @@ browser.tabs.onUpdated.addListener((tabId, info, tab) => {
 // ---------------------------------------------------------------- menus & commands
 
 async function setupMenus() {
-  await browser.menus.removeAll();
-  browser.menus.create({ id: "save-page", title: "Save page to Tab Shelf", contexts: ["page", "tab"] });
-  browser.menus.create({ id: "save-link", title: "Save link to Tab Shelf", contexts: ["link"] });
-  browser.menus.create({ id: "save-window", title: "Save all tabs in window as session", contexts: ["page", "tab"] });
-  browser.menus.create({ id: "open-manager", title: "Open Tab Shelf", contexts: ["action", "tab"] });
+  const m = menus();
+  await m.removeAll();
+  // Chromium has no "tab" (tab strip) context.
+  const ctx = (...c) => (isChromium ? c.filter((x) => x !== "tab") : c);
+  m.create({ id: "save-page", title: "Save page to Tab Shelf", contexts: ctx("page", "tab") });
+  m.create({ id: "save-link", title: "Save link to Tab Shelf", contexts: ctx("link") });
+  m.create({ id: "save-window", title: "Save all tabs in window as session", contexts: ctx("page", "tab") });
+  m.create({ id: "open-manager", title: "Open Tab Shelf", contexts: ctx("action", "tab") });
 }
 
-browser.menus.onClicked.addListener(async (info, tab) => {
+menus().onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === "save-page") {
     // If the clicked tab is part of a multi-selection, save the whole selection.
     const hl = tab?.highlighted ? await browser.tabs.query({ highlighted: true, windowId: tab.windowId }) : [];
@@ -294,7 +307,7 @@ browser.commands.onCommand.addListener(async (command) => {
 
 // ---------------------------------------------------------------- messages
 
-browser.runtime.onMessage.addListener((msg) => {
+onMessage((msg) => {
   switch (msg?.cmd) {
     case "saveTabs":
       return saveTabs(msg);

@@ -3,12 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Firefox extension to save tabs and sessions for later.",
+  "description": "Browser extension (Firefox and Chromium) to save tabs and sessions for later.",
   "scripts": {
     "test": "node --test test/*.test.js",
     "lint": "web-ext lint --source-dir src",
     "start": "web-ext run --source-dir src --firefox=nightly",
-    "build": "web-ext build --source-dir src --artifacts-dir dist --overwrite-dest"
+    "build": "web-ext build --source-dir src --artifacts-dir dist --overwrite-dest",
+    "build:chromium": "node scripts/build-chromium.mjs --zip",
+    "test:chromium": "node scripts/build-chromium.mjs && node test/chromium/run.mjs"
   },
   "devDependencies": {
     "web-ext": "^8.3.0"

@@ -2,7 +2,8 @@ name: Website
 
 # Builds the Astro site in site/ and deploys it to GitHub Pages.
 # The extension is packaged in the same run so the site can offer the
-# latest build as a download (tab-shelf.xpi).
+# latest builds as downloads (tab-shelf.xpi for Firefox,
+# tab-shelf-chromium.zip for Chrome, Edge and Brave).
 
 on:
   push:
@@ -10,12 +11,17 @@ on:
     paths:
       - "site/**"
       - "src/**"
+      - "scripts/**"
+      - "platform/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/site.yml"
   pull_request:
     paths:
       - "site/**"
+      - "src/**"
+      - "scripts/**"
+      - "platform/**"
       - ".github/workflows/site.yml"
   workflow_dispatch:
 
@@ -45,6 +51,8 @@ jobs:
           npm ci
           npm run build
           cp dist/tab_shelf-*.zip site/public/tab-shelf.xpi
+          npm run build:chromium
+          cp dist/tab-shelf-chromium-*.zip site/public/tab-shelf-chromium.zip
 
       - name: Build the site
         working-directory: site
