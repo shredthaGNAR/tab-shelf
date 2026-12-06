@@ -22,7 +22,7 @@ const features = [
   },
   {
     title: "Drag and drop",
-    body: "Drag saved tabs between groups, onto a group in the sidebar, or above another tab to reorder. Shift-click to move many at once. Drop a link from Firefox to save it.",
+    body: "Drag saved tabs between groups, onto a group in the sidebar, or above another tab to reorder. Shift-click to move many at once. Drop a link from your browser to save it.",
     color: "var(--violet)",
     icon: "M9 4v16M15 4v16M4 9h16M4 15h16",
   },
@@ -39,8 +39,8 @@ const features = [
     icon: "M8 8h11v11H8zM5 16V5h11",
   },
   {
-    title: "Address bar icon",
-    body: "A shelf icon in the urlbar saves the page in one click. It turns blue when the page is already saved, and then takes you straight to it.",
+    title: "Know what's saved",
+    body: "In Firefox, a shelf icon in the address bar saves the page in one click and turns blue once it's saved. In Chrome, Edge and Brave, the toolbar button shows a blue ✓ on pages already on your shelf.",
     color: "var(--amber)",
     icon: "M6 3h12v18l-6-4-6 4z",
   },
@@ -51,8 +51,8 @@ const features = [
     icon: "M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z",
   },
   {
-    title: "Firefox Sync",
-    body: "Rides on your Firefox account through storage.sync. No extra server and no extra sign-in. Edits merge per tab, so two devices never clobber each other.",
+    title: "Syncs with your browser",
+    body: "Rides on Firefox Sync, Chrome Sync or Edge sync through storage.sync. No extra server and no extra sign-in. Edits merge per tab, so two devices never clobber each other.",
     color: "var(--blue)",
     icon: "M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4",
   },
@@ -64,7 +64,7 @@ const features = [
   },
   {
     title: "Right-click to save",
-    body: "Context menus on pages, links and tabs, so saving never means switching to the tab first.",
+    body: "Context menus on pages and links (and on tabs in Firefox), so saving never means switching to the tab first.",
     color: "var(--red)",
     icon: "M5 4l14 7-6 2-2 6z",
   },
@@ -86,7 +86,35 @@ const filters = [
   { q: '"exact phrase"', what: "Match the words together" },
 ];
 
+const browsers = [
+  { name: "Firefox", min: "128+", note: "Nightly, Developer Edition and release", file: "tab-shelf.xpi", color: "var(--amber)" },
+  { name: "Chrome", min: "121+", note: "Plus Chromium", file: "tab-shelf-chromium.zip", color: "var(--blue)" },
+  { name: "Edge", min: "121+", note: "Same Chromium build", file: "tab-shelf-chromium.zip", color: "var(--green)" },
+  { name: "Brave", min: "Current", note: "Same Chromium build", file: "tab-shelf-chromium.zip", color: "var(--red)" },
+];
+
+// [feature, Firefox, Chromium]. true = full support, string = how it differs.
+const compat = [
+  ["Groups, sessions, drag and drop, search", true, true],
+  ["Duplicate removal", true, true],
+  ["Import and export", true, true],
+  ["AI tagging with your own key", true, true],
+  ["Keyboard shortcuts", true, true],
+  ["Saved-page indicator", "Icon in the address bar", "✓ badge on the toolbar button"],
+  ["Right-click to save", "Pages, links and tabs", "Pages and links"],
+  ["Sync between devices", "Firefox Sync", "Chrome, Edge or Brave sync, once installed from a store"],
+  ["Restoring big groups", "Tabs open unloaded until you visit them", "Tabs load straight away"],
+];
+
 const faqs = [
+  {
+    q: "Does it work in Chrome, Edge or Brave?",
+    a: "Yes! The Chromium build runs the same code as the Firefox one. It needs Chrome or Edge 121 or newer, or a current Brave, Vivaldi or Opera. Download tab-shelf-chromium.zip, unzip it, and load the folder from the Extensions page with Developer mode on.",
+  },
+  {
+    q: "Why doesn't sync work in Chrome yet?",
+    a: "Chrome only syncs an extension's data between copies with the same extension ID. A Load unpacked install gets its ID from the folder it lives in, so each device ends up with a different one. Everything still works on each device, and sync will join up once Tab Shelf is in the Chrome Web Store.",
+  },
   {
     q: "Does it work in regular Firefox, not just Nightly?",
     a: stores.firefox
@@ -103,7 +131,7 @@ const faqs = [
   },
   {
     q: "How many tabs can it sync?",
-    a: "Firefox gives each extension about 100 KB of sync space, which holds roughly 600 to 1,500 tabs depending on URL and title length. Past that, titles are shortened first, then only the most recently changed tabs sync. Everything is still kept on the device that saved it, and the sidebar footer tells you how many fit.",
+    a: "Firefox and Chrome both give each extension about 100 KB of sync space, which holds roughly 600 to 1,500 tabs depending on URL and title length. Past that, titles are shortened first, then only the most recently changed tabs sync. Everything is still kept on the device that saved it, and the sidebar footer tells you how many fit.",
   },
   {
     q: "What does AI tagging send, and where?",
@@ -118,12 +146,14 @@ const faqs = [
     a: "In the extension's local storage on that one device. It is never synced, never included in exports, and never leaves your machine except to authenticate with the API you chose.",
   },
   {
-    q: "I can't see the address bar icon.",
-    a: "Firefox sometimes tucks new page actions into the … menu at the end of the address bar. Open it, right-click Tab Shelf, and choose Pin to Address Bar.",
+    q: "I can't see the Tab Shelf icon.",
+    a: "In Firefox, new page actions sometimes hide in the … menu at the end of the address bar: open it, right-click Tab Shelf, and choose Pin to Address Bar. In Chrome, Edge and Brave, click the puzzle-piece Extensions button and pin Tab Shelf to the toolbar.",
   },
 ];
 ---
 <Base
+  title="Tab Shelf: save tabs and sessions for later in Firefox, Chrome, Edge and Brave"
+  description="A free extension for Firefox, Chrome, Edge and Brave that saves tabs and whole sessions into groups, removes duplicates, syncs with your browser and tags everything with AI."
   title="Tab Shelf: save tabs and sessions for later in Firefox and Chrome"
   description="A free extension for Firefox and Chrome that saves tabs and whole sessions into groups, removes duplicates, syncs with your browser account and tags everything with AI."
 >
@@ -131,17 +161,26 @@ const faqs = [
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
+        <a class="pill pill-news" href="#browsers"><span class="new">New</span> Tab Shelf is now on Chrome, Edge and Brave <span aria-hidden="true">→</span></a>
         <span class="pill"><span class="dot"></span> Free · Firefox 140+ · Chrome, Edge &amp; Brave</span>
         <h1>Close tabs <em>without</em> losing them.</h1>
         <p class="lede">
           Tab Shelf saves tabs and whole windows into groups you can search, sort and sync.
-          One click in the address bar, one keyboard shortcut, and your tab bar is clear again.
+          One click, one keyboard shortcut, and your tab bar is clear again.
+          In Firefox, Chrome, Edge and Brave.
         </p>
         <div class="cta">
           <a class="btn btn-primary" href={firefoxHref}>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Add to Firefox
           </a>
+          <a class="btn btn-primary btn-alt" href="#install-chromium">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Install for Chrome, Edge &amp; Brave
+          </a>
+        </div>
+        <p class="hint"><a href={repo}>View source on GitHub</a></p>
+        <p class="hint">Press <kbd>Alt</kbd>&nbsp;<kbd>Shift</kbd>&nbsp;<kbd>S</kbd> to shelve a tab.</p>
           <a class="btn btn-ghost" href={chromeHref}>Add to Chrome</a>
         </div>
         <p class="hint">Press <kbd>Alt</kbd>&nbsp;<kbd>Shift</kbd>&nbsp;<kbd>S</kbd> to shelve a tab. <a href={repo}>Source on GitHub</a>.</p>
@@ -162,6 +201,50 @@ const faqs = [
       <div class="popup">
         <Shot light={popupLight} dark={popupDark} width={300} loading="eager"
           alt="The Tab Shelf popup with buttons to save this tab, the window or all windows, and a search box above saved tabs." />
+      </div>
+    </div>
+  </section>
+
+  <!-- Browsers -->
+  <section id="browsers" class="browsers">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Big news</span>
+        <h2>Tab Shelf now works in Chrome, Edge and Brave.</h2>
+        <p class="lede">
+          The same shelf, groups, search, duplicate cleanup and AI tags, now in every major Chromium browser.
+          It's built from the same code as the Firefox version, so every new feature lands in both at once.
+        </p>
+      </div>
+      <ul class="browser-grid">
+        {browsers.map((b) => (
+          <li class="browser" style={`--c:${b.color}`}>
+            <span class="bdot" aria-hidden="true"></span>
+            <h3>{b.name} <span class="ver">{b.min}</span></h3>
+            <p>{b.note}</p>
+            <a href={`${base}/${b.file}`} download>{b.file}</a>
+          </li>
+        ))}
+      </ul>
+      <p class="also">Vivaldi and Opera use the same Chromium build too. They should work but haven't been tested yet.</p>
+
+      <div class="compat-wrap">
+        <table class="compat">
+          <caption>What works where</caption>
+          <thead>
+            <tr><th scope="col">Feature</th><th scope="col">Firefox</th><th scope="col">Chrome, Edge, Brave</th></tr>
+          </thead>
+          <tbody>
+            {compat.map(([what, ff, cr]) => (
+              <tr>
+                <th scope="row">{what}</th>
+                {[ff, cr].map((v) => (
+                  <td>{v === true ? <span class="yes" role="img" aria-label="Yes">✓</span> : <span class="diff">{v}</span>}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
@@ -225,7 +308,8 @@ const faqs = [
         <span class="eyebrow">Keyboard first</span>
         <h2>Save without reaching for the mouse.</h2>
         <p class="lede">
-          Every shortcut can be changed at <code>about:addons</code> › ⚙ › <em>Manage Extension Shortcuts</em>.
+          Change any shortcut at <code>about:addons</code> › ⚙ › <em>Manage Extension Shortcuts</em> in Firefox,
+          or at <code>chrome://extensions/shortcuts</code> in Chrome, Edge and Brave.
         </p>
       </div>
       <ul class="keys">
@@ -250,6 +334,7 @@ const faqs = [
       <div class="duo">
         <article class="panel">
           <h3>Sync through your browser</h3>
+          <p>Tab Shelf keeps everything locally and mirrors a compact copy into your browser's own sync storage. In Firefox, tick <strong>Add-ons</strong> under Settings › Sync on each device. In Chrome or Edge, turn on <strong>Extensions</strong> in your sync settings. Your shelf follows you.</p>
           <p>Tab Shelf keeps everything locally and mirrors a compact copy into the browser's own sync storage. Sign in to Firefox and tick <strong>Add-ons</strong> under Settings › Sync (in Chrome, turn on <strong>Extensions</strong> in sync), and your shelf follows you.</p>
           <ul class="ticks">
             <li>Changes merge tab by tab; the newest edit wins</li>
@@ -276,6 +361,50 @@ const faqs = [
       <div class="section-head">
         <span class="eyebrow">Install</span>
         <h2>Up and running in a minute.</h2>
+        <p class="lede">Tab Shelf isn't in the add-on stores yet, so it installs from a file. Both builds are made from the <code>main</code> branch every time it changes.</p>
+      </div>
+      <h3 class="install-for" id="install-firefox">Firefox</h3>
+      <p class="install-note">Nightly and Developer Edition can keep it installed. Release Firefox can try it until the next restart.</p>
+      <ol class="steps">
+        <li>
+          <h3>Allow unsigned add-ons</h3>
+          <p>In Firefox Nightly or Developer Edition, open <code>about:config</code> and set <code>xpinstall.signatures.required</code> to <code>false</code>.</p>
+        </li>
+        <li>
+          <h3>Download Tab Shelf</h3>
+          <p>Get the latest Firefox build.</p>
+          <a class="btn btn-primary small" href={`${base}/tab-shelf.xpi`} download>Download tab-shelf.xpi</a>
+        </li>
+        <li>
+          <h3>Install from file</h3>
+          <p>Open <code>about:addons</code>, click ⚙ › <em>Install Add-on From File…</em> and pick the file you downloaded.</p>
+        </li>
+        <li>
+          <h3>Pin the icon</h3>
+          <p>If the shelf icon hides in the address bar's … menu, right-click it and choose <em>Pin to Address Bar</em>.</p>
+        </li>
+      </ol>
+      <h3 class="install-for" id="install-chromium">Chrome, Edge and Brave</h3>
+      <p class="install-note">Needs Chrome or Edge 121 or newer, or a current Brave. Opera and Vivaldi use the same build.</p>
+      <ol class="steps">
+        <li>
+          <h3>Download Tab Shelf</h3>
+          <p>Get the latest Chromium build and unzip it into a folder you'll keep.</p>
+          <a class="btn btn-primary small" href={`${base}/tab-shelf-chromium.zip`} download>Download tab-shelf-chromium.zip</a>
+        </li>
+        <li>
+          <h3>Turn on Developer mode</h3>
+          <p>Open <code>chrome://extensions</code> (<code>edge://extensions</code> in Edge, <code>brave://extensions</code> in Brave) and switch on <em>Developer mode</em>.</p>
+        </li>
+        <li>
+          <h3>Load unpacked</h3>
+          <p>Click <em>Load unpacked</em> and pick the unzipped folder, the one with <code>manifest.json</code> in it.</p>
+        </li>
+        <li>
+          <h3>Pin the icon</h3>
+          <p>Click the puzzle-piece Extensions button and pin Tab Shelf. It shows a blue ✓ on pages you've already saved.</p>
+        </li>
+      </ol>
         <p class="lede">
           {stores.firefox && stores.chrome
             ? "Get Tab Shelf from your browser's add-on store. It updates itself from there."
@@ -337,6 +466,7 @@ cd tab-shelf
 npm install
 npm start               # runs Firefox Nightly with the extension loaded
 npm run build           # Firefox: dist/tab_shelf-*.zip
+npm run build:chromium  # Chromium: dist/chromium, plus a zip</code></pre>
 npm run build:chromium  # Chrome, Edge, Brave: dist/tab-shelf-chromium-*.zip</code></pre>
         </details>
       </div>
@@ -421,6 +551,38 @@ npm run build:chromium  # Chrome, Edge, Brave: dist/tab-shelf-chromium-*.zip</co
     .urlbar span { overflow: hidden; text-overflow: ellipsis; }
   }
 
+  /* Announcement pill */
+  .pill-news { color: var(--text); text-decoration: none; padding: 5px 14px 5px 5px; font-weight: 550; transition: border-color 0.15s; }
+  .pill-news:hover { border-color: var(--accent); }
+  .new {
+    padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    color: #fff; background: linear-gradient(90deg, var(--blue), var(--violet));
+  }
+  .btn-alt { background: var(--text); color: var(--bg); }
+  .hint a { color: inherit; }
+
+  /* Browsers */
+  .browser-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+  .browser {
+    position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px; border-top: 4px solid var(--c);
+  }
+  .bdot { display: block; width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, var(--c) 22%, transparent); box-shadow: inset 0 0 0 8px color-mix(in srgb, var(--c) 55%, transparent); }
+  .browser h3 { margin: 14px 0 4px; display: flex; align-items: baseline; gap: 8px; }
+  .ver { font: 600 13px/1 var(--mono); color: var(--muted); }
+  .browser p { color: var(--muted); font-size: 15px; margin-bottom: 12px; }
+  .browser a { font: 13px/1.4 var(--mono); word-break: break-all; }
+  .also { color: var(--muted); font-size: 15px; margin-top: 14px; }
+  .compat-wrap { margin-top: 36px; overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  .compat { width: 100%; border-collapse: collapse; font-size: 16px; min-width: 560px; }
+  .compat caption { text-align: left; padding: 20px 22px 6px; font: 700 20px/1.2 var(--display); }
+  .compat th, .compat td { padding: 13px 22px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .compat tbody tr:last-child > * { border-bottom: 0; }
+  .compat thead th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+  .compat tbody th { font-weight: 550; }
+  .yes { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--green); background: color-mix(in srgb, var(--green) 18%, transparent); font-weight: 700; font-size: 14px; }
+  .diff { color: var(--muted); }
+
   /* Features */
   .features { background: var(--bg-2); border-block: 1px solid var(--border); }
   .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
@@ -488,6 +650,9 @@ npm run build:chromium  # Chrome, Edge, Brave: dist/tab-shelf-chromium-*.zip</co
     background: var(--text); color: var(--bg); font: 700 16px/1 var(--display); margin-bottom: 16px;
   }
   .steps h3 { margin-bottom: 8px; }
+  .install-for { font-size: 22px; margin: 8px 0 4px; }
+  .install-note { color: var(--muted); margin-bottom: 16px; }
+  .steps + .install-for { margin-top: 40px; }
   .steps p { color: var(--muted); font-size: 16px; }
   .btn.small { padding: 10px 16px; font-size: 15px; margin-top: 16px; }
   .alt-install { display: grid; gap: 12px; margin-top: 24px; }
