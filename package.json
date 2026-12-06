@@ -1,6 +1,6 @@
 {
   "name": "tab-shelf",
-  "version": "0.2.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "Browser extension (Firefox and Chromium) to save tabs and sessions for later.",
@@ -10,9 +10,7 @@
     "start": "web-ext run --source-dir src --firefox=nightly",
     "build": "web-ext build --source-dir src --artifacts-dir dist --overwrite-dest",
     "build:chromium": "node scripts/build-chromium.mjs --zip",
-    "test:chromium": "node scripts/build-chromium.mjs && node test/chromium/run.mjs",
-    "store:assets": "node scripts/store-assets.mjs",
-    "store:package": "npm run lint && npm run build && npm run build:chromium"
+    "test:chromium": "node scripts/build-chromium.mjs && node test/chromium/run.mjs"
   },
   "devDependencies": {
     "web-ext": "^8.3.0"

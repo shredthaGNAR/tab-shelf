@@ -128,21 +128,12 @@ async function openManager(query) {
 
 // ---------------------------------------------------------------- AI tagging
 
-// In Firefox 140+, sending tab titles and URLs needs the optional
-// "browsingActivity" data consent (asked for in the settings page, and the user
-// can withdraw it in about:addons). Chromium has no such consent API.
-async function aiConsent() {
-  const p = await browser.permissions.getAll().catch(() => ({}));
-  return !Array.isArray(p.data_collection) || p.data_collection.includes("browsingActivity");
-}
-const NO_CONSENT = "AI tagging needs your OK to send tab titles and URLs. Open Tab Shelf settings and click Save AI settings.";
-
 let tagQueue = new Set();
 let tagTimer;
 
 async function queueAutoTag(ids) {
   const { ai } = await loadSettings();
-  if (!ai.autoTag || !ai.apiKey || !(await aiConsent())) return;
+  if (!ai.autoTag || !ai.apiKey) return;
   ids.forEach((id) => tagQueue.add(id));
   clearTimeout(tagTimer);
   tagTimer = setTimeout(() => {
@@ -158,10 +149,6 @@ async function aiTag({ ids, onlyUntagged = true } = {}) {
   let tabs = ids ? ids.map((id) => state.tabs[id]).filter(Boolean) : Object.values(state.tabs);
   if (onlyUntagged) tabs = tabs.filter((t) => !t.tags.length);
   if (!tabs.length) return { tagged: 0 };
-  if (!(await aiConsent())) {
-    await setStatus({ aiError: NO_CONSENT, aiLastRun: Date.now() });
-    throw new Error(NO_CONSENT);
-  }
   const vocab = ops.allTags(state).map(([t]) => t);
   try {
     const result = await suggestTags(ai, tabs, vocab);
@@ -345,11 +332,7 @@ onMessage((msg) => {
     case "aiTag":
       return aiTag(msg);
     case "testAI":
-      return (async () => {
-        if (!(await aiConsent())) throw new Error(NO_CONSENT);
-        const s = await loadSettings();
-        return testConnection({ ...s.ai, ...(msg.ai || {}) });
-      })();
+      return loadSettings().then((s) => testConnection({ ...s.ai, ...(msg.ai || {}) }));
     case "import":
       return (async () => {
         const settings = await loadSettings();
