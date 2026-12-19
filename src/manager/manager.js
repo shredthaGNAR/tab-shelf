@@ -3,7 +3,7 @@ import { ensureValid, sortedGroups, tabsInGroup, parseQuery, matchTab, allTags, 
 import { send, op, el, favicon, hostOf, timeAgo, toast, applyTheme } from "../ui/util.js";
 
 const $ = (id) => document.getElementById(id);
-const DND_TYPE = "application/x-tab-shelf-ids";
+const DND_TYPE = "application/x-stashmoor-ids";
 
 let state = ensureValid(null);
 let status = {};
@@ -74,7 +74,7 @@ function renderSidebar() {
       makeDropTarget(b, () => ({ groupId: g.id }));
       // Groups can be reordered by dragging in the sidebar.
       b.addEventListener("dragstart", (e) => {
-        e.dataTransfer.setData("application/x-tab-shelf-group", g.id);
+        e.dataTransfer.setData("application/x-stashmoor-group", g.id);
         e.dataTransfer.effectAllowed = "move";
       });
       return el("li", {}, b);
@@ -135,7 +135,7 @@ function renderContent() {
     nothing.textContent = "No saved tabs match your search.";
   } else if (!Object.keys(state.tabs).length) {
     nothing.hidden = false;
-    nothing.textContent = "Your shelf is empty. Save tabs with the toolbar button, the address bar icon, or Alt+Shift+S.";
+    nothing.textContent = "Your stash is empty. Save tabs with the toolbar button, the address bar icon, or Alt+Shift+S.";
   } else nothing.hidden = true;
 }
 
@@ -166,7 +166,7 @@ function renderGroup(g, tabs, searching) {
     el("div", { class: "tools" },
       el("button", { class: "ghost", disabled: !ids.length, onclick: () => send("openTabs", { ids }) }, "Open all"),
       el("button", { class: "ghost", disabled: !ids.length, onclick: () => send("openTabs", { ids, newWindow: true }) }, "New window"),
-      el("button", { class: "ghost", disabled: !ids.length, onclick: () => send("openTabs", { ids, remove: true }) , title: "Open the tabs and remove them from the shelf" }, "Restore & remove"),
+      el("button", { class: "ghost", disabled: !ids.length, onclick: () => send("openTabs", { ids, remove: true }) , title: "Open the tabs and remove them from your stash" }, "Restore & remove"),
       el("button", { class: "ghost", disabled: !ids.length, onclick: () => {
         ids.forEach((id) => selected.add(id));
         render();
@@ -241,7 +241,7 @@ function renderTab(t) {
 function makeDropTarget(node, where) {
   node.addEventListener("dragover", (e) => {
     const types = e.dataTransfer.types;
-    const isGroup = types.includes("application/x-tab-shelf-group");
+    const isGroup = types.includes("application/x-stashmoor-group");
     if (!types.includes(DND_TYPE) && !isGroup && !types.includes("text/uri-list")) return;
     if (isGroup && !node.classList.contains("nav-item")) return;
     e.preventDefault();
@@ -261,7 +261,7 @@ function makeDropTarget(node, where) {
     document.querySelectorAll(".drop-before, .drop-target").forEach((n) => n.classList.remove("drop-before", "drop-target"));
     const { groupId, beforeId, noop } = where(e);
     if (noop) return;
-    const groupDrag = e.dataTransfer.getData("application/x-tab-shelf-group");
+    const groupDrag = e.dataTransfer.getData("application/x-stashmoor-group");
     if (groupDrag) {
       if (groupDrag !== groupId) await op("reorderGroup", groupDrag, groupId);
       return;
@@ -449,7 +449,7 @@ $("export-menu").addEventListener("click", async (e) => {
   const type = { json: "application/json", html: "text/html", onetab: "text/plain" }[format];
   const a = el("a", {
     href: URL.createObjectURL(new Blob([text], { type })),
-    download: `tab-shelf-${new Date().toISOString().slice(0, 10)}.${ext}`,
+    download: `stashmoor-${new Date().toISOString().slice(0, 10)}.${ext}`,
   });
   document.body.append(a);
   a.click();

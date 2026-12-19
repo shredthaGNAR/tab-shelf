@@ -73,7 +73,7 @@ async function callOnce(cfg, tabs, vocabulary, fetchImpl) {
 
 // Returns { [tabId]: [tags] } for the given tabs.
 export async function suggestTags(cfg, tabs, vocabulary = [], fetchImpl = fetch) {
-  if (!cfg.apiKey) throw new Error("Add your OpenAI API key in Tab Shelf options first.");
+  if (!cfg.apiKey) throw new Error("Add your OpenAI API key in Stashmoor options first.");
   const out = {};
   for (let i = 0; i < tabs.length; i += BATCH) {
     Object.assign(out, await callOnce(cfg, tabs.slice(i, i + BATCH), vocabulary, fetchImpl));

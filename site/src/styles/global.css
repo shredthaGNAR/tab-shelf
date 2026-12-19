@@ -1,21 +1,26 @@
 @import "@fontsource-variable/bricolage-grotesque";
 
 :root {
-  --bg: #f7f6f2;
-  --bg-2: #efede6;
+  --bg: #f4f6f3;
+  --bg-2: #e8eeeb;
   --surface: #ffffff;
-  --border: #e2dfd6;
-  --text: #17161c;
-  --muted: #5d5b66;
-  --accent: #2f62d8;
+  --border: #d9e1dd;
+  --text: #0f1f28;
+  --muted: #52616a;
+  --accent: #0b6e66;
   --accent-ink: #ffffff;
   --blue: #5b8def;
   --green: #30a46c;
   --amber: #f5a524;
   --red: #e5484d;
   --violet: #8e4ec6;
-  --code-bg: #ecebe4;
-  --shadow: 0 1px 2px rgba(23, 22, 28, 0.06), 0 12px 40px -12px rgba(23, 22, 28, 0.18);
+  --navy: #0a3546;
+  --tide: #16667a;
+  --sea: #5fd4c4;
+  --brass: #e8a33d;
+  --sail: #f6f1e6;
+  --code-bg: #e6ece9;
+  --shadow: 0 1px 2px rgba(10, 53, 70, 0.06), 0 12px 40px -12px rgba(10, 53, 70, 0.2);
   --radius: 14px;
   --display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
   --body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
@@ -25,30 +30,30 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #16151b;
-    --bg-2: #1d1c23;
-    --surface: #232229;
-    --border: #34333c;
-    --text: #f3f2f7;
-    --muted: #a9a7b4;
-    --accent: #7da5ff;
-    --accent-ink: #101015;
-    --code-bg: #2b2a33;
+    --bg: #0d171e;
+    --bg-2: #111e27;
+    --surface: #16242e;
+    --border: #24363f;
+    --text: #eef4f5;
+    --muted: #a3b3b9;
+    --accent: #6fd8c8;
+    --accent-ink: #08242c;
+    --code-bg: #1d2d37;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 40px -12px rgba(0, 0, 0, 0.6);
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #16151b;
-  --bg-2: #1d1c23;
-  --surface: #232229;
-  --border: #34333c;
-  --text: #f3f2f7;
-  --muted: #a9a7b4;
-  --accent: #7da5ff;
-  --accent-ink: #101015;
-  --code-bg: #2b2a33;
+  --bg: #0d171e;
+  --bg-2: #111e27;
+  --surface: #16242e;
+  --border: #24363f;
+  --text: #eef4f5;
+  --muted: #a3b3b9;
+  --accent: #6fd8c8;
+  --accent-ink: #08242c;
+  --code-bg: #1d2d37;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 40px -12px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }

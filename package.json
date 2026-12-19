@@ -1,5 +1,5 @@
 {
-  "name": "tab-shelf",
+  "name": "stashmoor",
   "version": "0.2.0",
   "private": true,
   "type": "module",
@@ -11,6 +11,7 @@
     "build": "web-ext build --source-dir src --artifacts-dir dist --overwrite-dest",
     "build:chromium": "node scripts/build-chromium.mjs --zip",
     "test:chromium": "node scripts/build-chromium.mjs && node test/chromium/run.mjs",
+    "icons": "node scripts/make-icons.mjs",
     "store:assets": "node scripts/store-assets.mjs",
     "store:package": "npm run lint && npm run build && npm run build:chromium"
   },

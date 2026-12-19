@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Tab Shelf",
+  "name": "Stashmoor",
   "version": "0.2.0",
   "description": "Save tabs and sessions for later: groups, drag and drop, search, duplicate removal, Firefox Sync, import/export and AI tagging.",
   "browser_specific_settings": {
     "gecko": {
-      "id": "tab-shelf@shredthagnar.github.io",
+      "id": "stashmoor@shredthagnar.github.io",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [
@@ -39,12 +39,12 @@
     "type": "module"
   },
   "action": {
-    "default_title": "Tab Shelf",
+    "default_title": "Stashmoor",
     "default_icon": "icons/icon.svg",
     "default_popup": "popup/popup.html"
   },
   "page_action": {
-    "default_title": "Save tab to Tab Shelf",
+    "default_title": "Save tab to Stashmoor",
     "default_icon": "icons/save.svg",
     "show_matches": [
       "http://*/*",
@@ -60,7 +60,7 @@
       "suggested_key": {
         "default": "Alt+Shift+T"
       },
-      "description": "Open the Tab Shelf popup"
+      "description": "Open the Stashmoor popup"
     },
     "save-tab": {
       "suggested_key": {
@@ -78,7 +78,7 @@
       "suggested_key": {
         "default": "Alt+Shift+M"
       },
-      "description": "Open the Tab Shelf manager"
+      "description": "Open the Stashmoor manager"
     }
   }
 }

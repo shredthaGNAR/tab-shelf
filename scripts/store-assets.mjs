@@ -1,6 +1,6 @@
 // Renders the store images for addons.mozilla.org and the Chrome Web Store
 // into store/assets/ from the real extension pages, using the mocked browser
-// API from test/smoke/ and a demo shelf (no real browsing data).
+// API from test/smoke/ and a demo stash (no real browsing data).
 //
 //   node scripts/store-assets.mjs
 //
@@ -9,6 +9,7 @@
 //   promo-small.png        440x280  (Chrome small promo tile)
 //   promo-marquee.png     1400x560  (Chrome marquee tile)
 //   icon-128.png           128x128  (Chrome store icon)
+// It also refreshes the website's hero screenshots in site/src/assets/shots/.
 import { createRequire } from "node:module";
 import http from "node:http";
 import fs from "node:fs";
@@ -20,7 +21,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const out = path.join(root, "store/assets");
 fs.mkdirSync(out, { recursive: true });
 
-// ---- demo shelf
+// ---- demo stash
 const DAY = 864e5;
 const now = Date.now();
 const state = ops.emptyState(now - 30 * DAY);
@@ -72,7 +73,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const mock = fs.readFileSync(path.join(root, "test/smoke/mock-browser.js"), "utf8");
 const browser = await chromium.launch();
 
-async function capture(file, { width, height, scheme = "light", setup, scale = 2, element }) {
+async function capture(file, { width, height, scheme = "light", setup, scale = 2, element, raw = false }) {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, deviceScaleFactor: scale });
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   const p = await ctx.newPage();
@@ -86,6 +87,7 @@ async function capture(file, { width, height, scheme = "light", setup, scale = 2
   await p.waitForTimeout(250);
   const buf = element ? await p.locator(element).screenshot() : await p.screenshot();
   await ctx.close();
+  if (raw) return buf;
   return "data:image/png;base64," + buf.toString("base64");
 }
 
@@ -113,16 +115,25 @@ const options = await capture("options/options.html", {
   },
 });
 
+// ---- website hero shots (2x, light and dark)
+const shotsDir = path.join(root, "site/src/assets/shots");
+for (const scheme of ["light", "dark"]) {
+  fs.writeFileSync(path.join(shotsDir, `manager-${scheme}.png`), await capture("manager/manager.html", { width: 1280, height: 760, scheme, raw: true }));
+  fs.writeFileSync(path.join(shotsDir, `popup-${scheme}.png`), await capture("popup/popup.html", { width: 380, height: 520, scheme, raw: true }));
+  console.log(`wrote site/src/assets/shots/*-${scheme}.png`);
+}
+
 // ---- compose
 const icon = fs.readFileSync(path.join(root, "src/icons/icon.svg"), "utf8");
 const css = `
   * { box-sizing: border-box; margin: 0; }
-  body { font: 16px/1.4 system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #0f1729; overflow: hidden; }
+  body { font: 16px/1.4 system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #0f1f28; overflow: hidden; }
   .stage { width: var(--w); height: var(--h); position: relative; overflow: hidden;
-    background: radial-gradient(1200px 600px at 85% -10%, #dbe7ff 0%, transparent 60%), radial-gradient(900px 500px at -10% 110%, #e1f5e9 0%, transparent 55%), #f6f8fc; }
-  .stage.dark { color: #eef2fb; background: radial-gradient(1200px 600px at 85% -10%, #233a6b 0%, transparent 60%), radial-gradient(900px 500px at -10% 110%, #173a2a 0%, transparent 55%), #0e1320; }
+    background: radial-gradient(1200px 600px at 85% -10%, #cfeee7 0%, transparent 60%), radial-gradient(900px 500px at -10% 110%, #f6e9cf 0%, transparent 55%), #f4f7f5; }
+  .stage.dark { color: #eef4f5; background: radial-gradient(1200px 600px at 85% -10%, #14505e 0%, transparent 60%), radial-gradient(900px 500px at -10% 110%, #3b3420 0%, transparent 55%), #0b1820; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
   .brand svg { width: 28px; height: 28px; }
+  .brand span svg { width: 100%; height: 100%; }
   h1 { font-size: 40px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 760; }
   p.sub { font-size: 19px; opacity: .72; margin-top: 10px; }
   .shot { border-radius: 14px; overflow: hidden; box-shadow: 0 30px 70px rgba(15,23,41,.22), 0 0 0 1px rgba(15,23,41,.08); background: #fff; }
@@ -134,7 +145,7 @@ const css = `
   .dark .bar i { background: #3a4458; }
   .kbd { display: inline-block; font: 600 15px ui-monospace, Menlo, monospace; padding: 3px 8px; border-radius: 6px; background: #fff; box-shadow: 0 1px 0 #cfd6e2, 0 0 0 1px #dde2ea; }
 `;
-const brand = `<div class="brand">${icon}Tab Shelf</div>`;
+const brand = `<div class="brand">${icon}Stashmoor</div>`;
 const shot = (src, style = "") => `<div class="shot" style="${style}"><div class="bar"><i></i><i></i><i></i></div><img src="${src}"></div>`;
 
 function slideTop(title, sub, img, { dark = false } = {}) {
@@ -165,14 +176,14 @@ const slides = [
 
 const promoSmall = `<div class="stage" style="--w:440px;--h:280px">
   <div style="position:absolute;left:34px;top:0;bottom:0;right:30px;display:flex;flex-direction:column;justify-content:center">
-    <div class="brand" style="font-size:26px"><span style="display:inline-flex;width:40px;height:40px">${icon}</span>Tab Shelf</div>
+    <div class="brand" style="font-size:26px"><span style="display:inline-flex;width:40px;height:40px">${icon}</span>Stashmoor</div>
     <p style="font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-0.02em;margin-top:18px">Save tabs and sessions.<br>Find them later.</p>
     <p class="sub" style="font-size:15px;margin-top:10px">Groups · search · sync · AI tags</p>
   </div>
 </div>`;
 const promoMarquee = `<div class="stage" style="--w:1400px;--h:560px">
   <div style="position:absolute;left:80px;top:0;bottom:0;width:520px;display:flex;flex-direction:column;justify-content:center">
-    <div class="brand" style="font-size:30px"><span style="display:inline-flex;width:46px;height:46px">${icon}</span>Tab Shelf</div>
+    <div class="brand" style="font-size:30px"><span style="display:inline-flex;width:46px;height:46px">${icon}</span>Stashmoor</div>
     <h1 style="font-size:50px;margin-top:26px">Save tabs and sessions for later.</h1>
     <p class="sub" style="font-size:21px">Groups, drag and drop, search, duplicate removal, sync and AI tags.</p>
   </div>

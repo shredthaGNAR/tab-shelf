@@ -4,7 +4,7 @@ Shared by both stores unless a section says otherwise. Paste as plain text.
 
 ## Name
 
-Tab Shelf
+Stashmoor
 
 ## Summary
 
@@ -17,7 +17,7 @@ The Firefox manifest says "Firefox Sync" instead of "browser sync"; either is fi
 ## Description
 
 ```
-Close tabs without losing them. Tab Shelf saves tabs and whole windows into groups you can search, sort and sync, so your tab bar stays clear and nothing gets lost.
+Close tabs without losing them. Stashmoor saves tabs and whole windows into groups you can search, sort and sync, so your tab bar stays clear and nothing gets lost.
 
 SAVE IN ONE STEP
 • Click the toolbar button (or the address bar icon in Firefox) to save the current tab.
@@ -38,16 +38,16 @@ FIND ANYTHING FAST
 • The Duplicates button cleans up existing duplicates and merges their tags.
 
 SYNC WITHOUT A NEW ACCOUNT
-Tab Shelf keeps everything on your device and mirrors a compact copy into your browser's own sync storage (Firefox Sync, or Chrome/Edge/Brave sync with Extensions turned on). Edits merge tab by tab, so two devices don't overwrite each other. There's room for roughly 600 to 1,500 tabs.
+Stashmoor keeps everything on your device and mirrors a compact copy into your browser's own sync storage (Firefox Sync, or Chrome/Edge/Brave sync with Extensions turned on). Edits merge tab by tab, so two devices don't overwrite each other. There's room for roughly 600 to 1,500 tabs.
 
 IMPORT AND EXPORT
 Full JSON backups, bookmarks HTML (to and from any browser), OneTab lists, or any pasted list of URLs.
 
 OPTIONAL AI TAGGING, WITH YOUR OWN KEY
-Paste an OpenAI API key in settings, or point it at any OpenAI-compatible service (OpenRouter, Azure OpenAI, or a local Ollama or LM Studio server). Tab Shelf then suggests tags for your saved tabs, on demand or automatically. Only each tab's title and URL are sent, only to the address you set, and only after your browser asks for your OK. Your key stays on this device: it is never synced or exported.
+Paste an OpenAI API key in settings, or point it at any OpenAI-compatible service (OpenRouter, Azure OpenAI, or a local Ollama or LM Studio server). Stashmoor then suggests tags for your saved tabs, on demand or automatically. Only each tab's title and URL are sent, only to the address you set, and only after your browser asks for your OK. Your key stays on this device: it is never synced or exported.
 
 PRIVATE BY DESIGN
-No account, no server, no analytics, no ads. Tab Shelf is free and open source: https://github.com/shredthaGNAR/tab-shelf
+No account, no server, no analytics, no ads. Stashmoor is free and open source: https://github.com/shredthaGNAR/stashmoor
 ```
 
 ## Categories
@@ -61,9 +61,9 @@ tabs, tab manager, session, bookmarks, productivity
 
 ## Links
 
-- Homepage: https://shredthagnar.github.io/tab-shelf/
-- Support site: https://github.com/shredthaGNAR/tab-shelf/issues
-- Privacy policy: https://shredthagnar.github.io/tab-shelf/privacy/
+- Homepage: https://shredthagnar.github.io/stashmoor/
+- Support site: https://github.com/shredthaGNAR/stashmoor/issues
+- Privacy policy: https://shredthagnar.github.io/stashmoor/privacy/
 - Support email: your own (AMO shows it publicly; optional on Chrome).
 
 ## Images (in `store/assets/`)

@@ -5,7 +5,7 @@ Copy each answer into the matching field of the item's **Privacy** tab in the de
 ## Single purpose description
 
 ```
-Tab Shelf lets you save open browser tabs and windows into groups so you can close them and find, organise and reopen them later.
+Stashmoor lets you save open browser tabs and windows into groups so you can close them and find, organise and reopen them later.
 ```
 
 ## Permission justifications
@@ -17,12 +17,12 @@ Needed to read the title, URL and favicon of the tabs the user chooses to save (
 
 **storage**
 ```
-Stores the user's saved tabs, groups and settings locally (chrome.storage.local), and mirrors a compact copy into chrome.storage.sync so the shelf follows the user across their own devices through browser sync.
+Stores the user's saved tabs, groups and settings locally (chrome.storage.local), and mirrors a compact copy into chrome.storage.sync so the stash follows the user across their own devices through browser sync.
 ```
 
 **unlimitedStorage**
 ```
-Users can save thousands of tabs with notes and tags, plus favicons. Without it, large shelves can hit the default 10 MB limit of chrome.storage.local and new saves would fail.
+Users can save thousands of tabs with notes and tags, plus favicons. Without it, large stashes can hit the default 10 MB limit of chrome.storage.local and new saves would fail.
 ```
 
 **contextMenus**
@@ -60,5 +60,5 @@ Then tick all three certifications:
 ## Privacy policy URL
 
 ```
-https://shredthagnar.github.io/tab-shelf/privacy/
+https://shredthagnar.github.io/stashmoor/privacy/
 ```
