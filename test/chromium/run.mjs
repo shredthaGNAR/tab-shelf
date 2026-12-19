@@ -24,7 +24,7 @@ const site = `http://127.0.0.1:${server.address().port}`;
 const errors = [];
 const check = (cond, msg) => { if (!cond) { errors.push("FAIL: " + msg); console.log("FAIL -", msg); } else console.log("ok -", msg); };
 
-const userDir = fs.mkdtempSync(path.join(os.tmpdir(), "tab-shelf-"));
+const userDir = fs.mkdtempSync(path.join(os.tmpdir(), "stashmoor-"));
 const ctx = await chromium.launchPersistentContext(userDir, {
   channel: "chromium",
   headless: true,
@@ -57,7 +57,7 @@ const saveRes = await popup.evaluate(() => chrome.runtime.sendMessage({ cmd: "sa
 check(saveRes?.ok && saveRes.value.added >= 2, `saving all tabs replies through sendResponse (${JSON.stringify(saveRes)})`);
 let st = await state();
 const urls = Object.values(st.tabs).map((t) => t.url);
-check(urls.includes(site + "/one") && urls.includes(site + "/two"), "both pages are on the shelf");
+check(urls.includes(site + "/one") && urls.includes(site + "/two"), "both pages are in the stash");
 check(Object.values(st.groups).some((g) => g.name.startsWith("Session")), "saving all tabs creates a session group");
 
 // Per-tab badge replaces Firefox's address bar icon.
@@ -85,7 +85,7 @@ check(linkRes?.ok && linkRes.value.added === 1, "save link");
 const err = await popup.evaluate(() => import("./../ui/util.js").then((u) => u.op("nope").then(() => "", (e) => e.message)));
 check(/Unknown op/.test(err), "background errors reach the page as rejections");
 
-// Manager renders the shelf, and restore opens tabs.
+// Manager renders the stash, and restore opens tabs.
 const mgr = await ctx.newPage();
 mgr.on("pageerror", (e) => errors.push("manager: " + e.message));
 await mgr.goto(`chrome-extension://${id}/manager/manager.html`);

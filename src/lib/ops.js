@@ -1,4 +1,4 @@
-// Pure data operations on the Tab Shelf state. No browser APIs here, so this
+// Pure data operations on the Stashmoor state. No browser APIs here, so this
 // module is unit-tested with plain Node.
 //
 // State shape:

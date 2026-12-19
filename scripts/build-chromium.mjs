@@ -1,5 +1,5 @@
-// Builds the Chromium (Chrome, Edge, Brave, Vivaldi, Opera) version of Tab
-// Shelf into dist/chromium from the same src/ as the Firefox build.
+// Builds the Chromium (Chrome, Edge, Brave, Vivaldi, Opera) version of Stashmoor
+// into dist/chromium from the same src/ as the Firefox build.
 //
 // The code is shared; only the manifest differs. It is generated from
 // src/manifest.json so the version, permissions and shortcuts stay in step:
@@ -8,7 +8,7 @@
 //   - PNG icons (Chromium does not take SVG for these)
 //
 //   node scripts/build-chromium.mjs          # unpacked build in dist/chromium
-//   node scripts/build-chromium.mjs --zip    # also dist/tab-shelf-chromium-<version>.zip
+//   node scripts/build-chromium.mjs --zip    # also dist/stashmoor-chromium-<version>.zip
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -42,7 +42,7 @@ if (import.meta.main ?? process.argv[1] === import.meta.filename) {
   console.log(`Built ${path.relative(root, out)} (v${manifest.version})`);
 
   if (process.argv.includes("--zip")) {
-    const zip = path.join(root, "dist", `tab-shelf-chromium-${manifest.version}.zip`);
+    const zip = path.join(root, "dist", `stashmoor-chromium-${manifest.version}.zip`);
     fs.rmSync(zip, { force: true });
     // Files at the zip root, as the Chrome Web Store expects.
     execFileSync("zip", ["-r", "-X", "-q", zip, "."], { cwd: out });

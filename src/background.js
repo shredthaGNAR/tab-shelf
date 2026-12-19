@@ -135,7 +135,7 @@ async function aiConsent() {
   const p = await browser.permissions.getAll().catch(() => ({}));
   return !Array.isArray(p.data_collection) || p.data_collection.includes("browsingActivity");
 }
-const NO_CONSENT = "AI tagging needs your OK to send tab titles and URLs. Open Tab Shelf settings and click Save AI settings.";
+const NO_CONSENT = "AI tagging needs your OK to send tab titles and URLs. Open Stashmoor settings and click Save AI settings.";
 
 let tagQueue = new Set();
 let tagTimer;
@@ -244,7 +244,7 @@ async function syncNow() {
 
 // Firefox shows a save icon in the address bar (pageAction). Chromium has no
 // page actions, so there the toolbar button gets a per-tab check mark badge
-// and tooltip when the page is already on the shelf.
+// and tooltip when the page is already stashed.
 async function refreshPageAction(tabId, url) {
   try {
     const saveable = ops.isSaveableUrl(url) && !url.startsWith(MANAGER_URL);
@@ -254,10 +254,10 @@ async function refreshPageAction(tabId, url) {
     const where = saved && `Saved in "${state.groups[saved.groupId]?.name}"`;
     if (browser.pageAction) {
       await browser.pageAction.setIcon({ tabId, path: saved ? "icons/saved.svg" : "icons/save.svg" });
-      await browser.pageAction.setTitle({ tabId, title: saved ? `${where} (click to view)` : "Save tab to Tab Shelf" });
+      await browser.pageAction.setTitle({ tabId, title: saved ? `${where} (click to view)` : "Save tab to Stashmoor" });
     } else {
-      await browser.action.setTitle({ tabId, title: saved ? `Tab Shelf · ${where}` : "Tab Shelf" });
-      if (saved) await browser.action.setBadgeBackgroundColor({ tabId, color: "#5b8def" });
+      await browser.action.setTitle({ tabId, title: saved ? `Stashmoor · ${where}` : "Stashmoor" });
+      if (saved) await browser.action.setBadgeBackgroundColor({ tabId, color: "#12867c" });
       await browser.action.setBadgeText({ tabId, text: saved ? "✓" : null });
     }
   } catch {
@@ -292,10 +292,10 @@ async function setupMenus() {
   await m.removeAll();
   // Chromium has no "tab" (tab strip) context.
   const ctx = (...c) => (isChromium ? c.filter((x) => x !== "tab") : c);
-  m.create({ id: "save-page", title: "Save page to Tab Shelf", contexts: ctx("page", "tab") });
-  m.create({ id: "save-link", title: "Save link to Tab Shelf", contexts: ctx("link") });
+  m.create({ id: "save-page", title: "Save page to Stashmoor", contexts: ctx("page", "tab") });
+  m.create({ id: "save-link", title: "Save link to Stashmoor", contexts: ctx("link") });
   m.create({ id: "save-window", title: "Save all tabs in window as session", contexts: ctx("page", "tab") });
-  m.create({ id: "open-manager", title: "Open Tab Shelf", contexts: ctx("action", "tab") });
+  m.create({ id: "open-manager", title: "Open Stashmoor", contexts: ctx("action", "tab") });
 }
 
 menus().onClicked.addListener(async (info, tab) => {

@@ -1,4 +1,4 @@
-// Minimal in-page mock of the WebExtension APIs used by Tab Shelf, so the
+// Minimal in-page mock of the WebExtension APIs used by Stashmoor, so the
 // pages and background script can be smoke-tested in Chromium.
 (() => {
   const ev = () => { const ls = []; return { addListener: (f) => ls.push(f), removeListener() {}, _fire: (...a) => ls.map((f) => f(...a)), _ls: ls }; };
@@ -37,7 +37,7 @@
       onMessage,
       async sendMessage(msg) {
         // Mirrors both styles: a returned promise (Firefox) or `return true`
-        // and a later sendResponse call (Chromium, and what Tab Shelf uses).
+        // and a later sendResponse call (Chromium, and what Stashmoor uses).
         for (const f of onMessage._ls) {
           let respond;
           const response = new Promise((r) => (respond = r));

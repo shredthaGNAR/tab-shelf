@@ -74,7 +74,7 @@ async function ensureAiPermissions(baseUrl) {
   const req = { origins: [origin] };
   if (dataConsent) req.data_collection = ["browsingActivity"];
   const granted = await browser.permissions.request(req);
-  if (!granted) throw new Error(dataConsent ? `Tab Shelf needs permission to reach ${origin} and send it tab titles and URLs` : `Permission to reach ${origin} was declined`);
+  if (!granted) throw new Error(dataConsent ? `Stashmoor needs permission to reach ${origin} and send it tab titles and URLs` : `Permission to reach ${origin} was declined`);
 }
 
 function aiMsg(text, cls = "muted") {

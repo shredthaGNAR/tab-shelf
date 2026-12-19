@@ -1,5 +1,5 @@
 // Import / export formats.
-//   - Tab Shelf JSON (full fidelity)
+//   - Stashmoor JSON (full fidelity)
 //   - OneTab text ("url | title" per line, blank line between groups)
 //   - Netscape bookmarks HTML (what every browser imports/exports)
 //   - Plain list of URLs (any text; URLs are pulled out of it)
@@ -29,7 +29,7 @@ export function exportJSON(state) {
       savedAt: t.savedAt,
     })),
   }));
-  return JSON.stringify({ format: "tab-shelf", version: 1, exportedAt: new Date().toISOString(), groups }, null, 2);
+  return JSON.stringify({ format: "stashmoor", version: 1, exportedAt: new Date().toISOString(), groups }, null, 2);
 }
 
 export function exportOneTab(state) {
@@ -45,8 +45,8 @@ export function exportHTML(state) {
   const lines = [
     "<!DOCTYPE NETSCAPE-Bookmark-file-1>",
     '<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">',
-    "<TITLE>Tab Shelf</TITLE>",
-    "<H1>Tab Shelf</H1>",
+    "<TITLE>Stashmoor</TITLE>",
+    "<H1>Stashmoor</H1>",
     "<DL><p>",
   ];
   for (const g of sortedGroups(state)) {
